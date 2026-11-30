@@ -14,10 +14,13 @@ All project knowledge is in Notion under the page "Accessible Menu". Read it thr
 - Architecture (layout and module rules): https://app.notion.com/p/3e9532d2cbd281f48600fd478dd89593
 - Decisions (append-only): https://app.notion.com/p/3e9532d2cbd281b4bdddefdde7ea0be5
 - Questions (open items, each with a default and a reversibility rating): https://app.notion.com/p/3e9532d2cbd28152b6cde5cc0367fed4
+- UX reference: Primer (the rulebook for the screens, D-243): https://app.notion.com/p/410532d2cbd281218df1c8ce7246b8a6
 - Research: diners: https://app.notion.com/p/3e9532d2cbd281b6bbe1ffe0b0bf0827
 - Research: dining out: https://app.notion.com/p/3e9532d2cbd2819998c1dfef9362559d
 
 Read in this order: Build plan (current phase and unchecked tasks), Questions (anything open that touches the phase), the Spec sections the phase touches, Architecture. Open Decisions when something looks settled and you want the reason.
+
+Before any work that changes how a screen behaves (an owner screen, a primitive in `src/ui`, or a diner control), read UX reference: Primer as well. It is the rulebook (D-243): Primer's written guidance first, GitHub's own practice where Primer is silent, anything else as evidence only.
 
 If the Notion MCP is not connected, stop and say so. Do not work from memory of these pages and do not recreate them in the repo. There is no docs folder here on purpose.
 
@@ -40,6 +43,7 @@ This file restates the rules that never bend so they are in front of you on ever
 - One phase at a time. The Build plan page names the current phase. A phase is done when every acceptance line is true on the Vercel preview on a real phone, including the accessibility lines. Do not start the next phase early.
 - Check tasks in the Build plan as they land. Add notes under a phase, never new features.
 - When a task hits a question the Spec, Decisions, and Architecture do not answer: if it is cheap and local, implement the default, add a row to Questions marked "defaulted," and say so in the session summary. If it is medium or expensive, or touches the data model, auth, billing, the import schema, or the sign flow, stop, add a row marked "open," and ask.
+- Screens follow the UX reference page. When it has no rule for what a task needs, or a task would depart from it, that is a question under the rule above, and the summary says so. A fill of a gap or a departure is recorded on that page and in Decisions, never left in code alone.
 - When something is not covered, propose a default with a reversibility rating (cheap, medium, expensive). Do not invent a feature.
 - Decisions is append-only. A later decision may supersede an earlier one; say so in the new row.
 - Parked means absent. No feature flags, no stubs, no "coming soon" for parked features. The Spec lists what is parked.
