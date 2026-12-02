@@ -35,3 +35,8 @@ jobs:
           # exist at build time; nothing connects to them here.
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
+      # The stories of src/ui (D-251): a story that no longer builds fails
+      # here. After the app's build, so that build never meets this one's
+      # folder. No env: Storybook reads the Next config in .storybook, never
+      # the app's, and no variable at all.
+      - run: npm run build-storybook

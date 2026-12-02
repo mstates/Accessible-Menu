@@ -56,7 +56,17 @@ describe("copy guard: product copy", () => {
 
 // Em dashes are banned in every file, code comments included (CLAUDE.md).
 // Banned words are checked only in copy, because "width: 100%" is valid CSS.
-const scanDirs = ["app", "src", "tests", "supabase", ".githooks", ".github"];
+// The stories of src/ui and Storybook's own folder are read too (D-251).
+const storyDirs = ["stories", ".storybook"];
+const scanDirs = [
+  "app",
+  "src",
+  "tests",
+  "supabase",
+  ".githooks",
+  ".github",
+  ...storyDirs,
+];
 const textExtensions = new Set([
   "",
   ".css",
@@ -128,5 +138,31 @@ describe("copy guard: repository text", () => {
       .filter((file) => readFileSync(file, "utf8").includes(EM_DASH))
       .map((file) => relative(root, file));
     expect(offenders).toEqual([]);
+  });
+});
+
+// A story's sample words are written in the story, not in src/copy, so the
+// words product copy never uses are looked for in the whole text of those
+// files, comments included (D-251). Nothing there is CSS or data, so the
+// reason the rest of the repository is spared does not hold.
+describe("copy guard: the stories' sample words", () => {
+  const files = storyDirs.flatMap((dir) => textFiles(join(root, dir)));
+
+  it("finds the stories and Storybook's folder", () => {
+    for (const dir of storyDirs) {
+      expect(
+        files.some((file) => relative(root, file).startsWith(`${dir}/`)),
+      ).toBe(true);
+    }
+  });
+
+  it("contains no banned words", () => {
+    const violations = files.flatMap((file) => {
+      const text = readFileSync(file, "utf8");
+      return banned
+        .filter(({ pattern }) => pattern.test(text))
+        .map(({ rule }) => ({ file: relative(root, file), rule }));
+    });
+    expect(violations).toEqual([]);
   });
 });

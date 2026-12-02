@@ -26,6 +26,12 @@ updates:
       react-major:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
         update-types: ["major"]
+      # Storybook and its framework are one release: the framework asks for
+      # its own version of storybook, so a major of one without the other
+      # does not install (D-251).
+      storybook-major:
+        patterns: ["storybook", "@storybook/*"]
+        update-types: ["major"]
       # Minor and patch updates come together in one pull request. Any other
       # major is outside every group, so it comes alone, to be read on its
       # own.

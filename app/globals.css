@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "../src/ui/tokens.css";
 
+/* Tailwind reads every file under the repository's root for class names,
+   and the diner page carries this sheet inside its HTML. The stories of
+   src/ui, Storybook's own folder, and its build are tooling, so nothing in
+   them may add a rule here (D-251). tests/unit/app-sheet.test.ts holds
+   these three lines and what they do. */
+@source not "../stories";
+@source not "../.storybook";
+@source not "../storybook-static";
+
 @layer base {
   html {
     color-scheme: light dark;

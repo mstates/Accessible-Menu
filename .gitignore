@@ -11,6 +11,11 @@
 /tests/local/hear-logs/
 /tests/local/hear-cache/
 
+# storybook: the built stories of src/ui (npm run build-storybook)
+/storybook-static/
+# the compiler's cache folder a Storybook build makes beside its Next config
+/.storybook/.next/
+
 # next.js
 /.next/
 /.next-local/

@@ -1,0 +1,35 @@
+{
+  "deployment": {
+    "id": 6722327084,
+    "sha": "fc2151b69713573220c040f353143d7f1b30cb0a",
+    "ref": "fc2151b69713573220c040f353143d7f1b30cb0a",
+    "task": "deploy",
+    "environment": "Production",
+    "original_environment": "Production",
+    "production_environment": false,
+    "transient_environment": false,
+    "description": null,
+    "payload": {},
+    "created_at": "2026-09-28T22:49:35Z",
+    "creator": {
+      "login": "vercel[bot]",
+      "id": 35613825,
+      "type": "Bot"
+    }
+  },
+  "deployment_status": {
+    "id": 18972499689,
+    "state": "failure",
+    "environment": "Production",
+    "description": "Deployment has failed \u2014 run this Vercel CLI command: npx vercel inspect dpl_2ycsWk1VqgYoRqEtbXLYftasjH1K --logs",
+    "target_url": "https://accessible-menu-23yxqzy74-michael-states-projects.vercel.app",
+    "log_url": "https://accessible-menu-23yxqzy74-michael-states-projects.vercel.app",
+    "environment_url": "https://accessible-menu-23yxqzy74-michael-states-projects.vercel.app",
+    "created_at": "2026-09-28T22:49:35Z",
+    "creator": {
+      "login": "vercel[bot]",
+      "id": 35613825,
+      "type": "Bot"
+    }
+  }
+}

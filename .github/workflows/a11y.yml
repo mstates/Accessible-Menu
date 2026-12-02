@@ -20,6 +20,18 @@ name: Accessibility gate
 # GitHub would show the expression as written. With none, a skipped job
 # shows its plain name, and GitHub adds the matrix value in parentheses to
 # a job that runs.
+# Which deployment (D-251): two Vercel projects post statuses here, the app
+# and the stories of src/ui, and with two projects Vercel names their
+# environments by project, so no job asks the environment's plain name any
+# more. The first job asks tests/a11y/deployment-kind.mjs, which answers
+# from the address the gate is about to test: the gate runs on a Preview at
+# the app's own address and nowhere else, a Production status and the
+# stories project's preview run nothing, and a Preview it does not know
+# fails that job, never skips. Every other job names that job in its own
+# needs and its own if, and tests the address it handed on. The workflow is
+# read from the deployed commit, so a branch cut before this change runs
+# without it until it is rebased. No run name: a personal reporter finds
+# this workflow's runs by its name.
 on:
   deployment_status:
 
@@ -27,12 +39,35 @@ permissions:
   contents: read
 
 jobs:
+  # Asked for every status that succeeded. It holds no secret and installs
+  # nothing; the runner's own Node runs one file. Its last step fails when
+  # the file gave no answer, since an empty answer would skip every job
+  # below and still look green.
+  which-deployment:
+    name: Which deployment is this?
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      gate: ${{ steps.kind.outputs.gate }}
+      url: ${{ steps.kind.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - id: kind
+        run: node tests/a11y/deployment-kind.mjs
+      - name: The guard gave an answer
+        if: steps.kind.outputs.gate != 'true' && steps.kind.outputs.gate != 'false'
+        run: exit 1
+
   # One job per engine, each with its five sizes; Chromium's also runs the
   # two forced-colors projects. A failure in one engine never cancels the
   # others.
   a11y-public:
     name: Public pages on the preview
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    needs: which-deployment
+    if: needs.which-deployment.outputs.gate == 'true'
     runs-on: ubuntu-26.04
     # The runner's own user, so the workspace and HOME belong to the user
     # the browsers run as.
@@ -55,7 +90,7 @@ jobs:
       - run: npx playwright install ${{ matrix.engine }}
       - run: npm run a11y -- "--project=${{ matrix.engine }}-*"
         env:
-          A11Y_BASE_URL: ${{ github.event.deployment_status.environment_url }}
+          A11Y_BASE_URL: ${{ needs.which-deployment.outputs.url }}
           # The diner pages the gate reads are CI Diner's, published by its
           # data file; the code is a variable, not a secret.
           A11Y_MENU_CODE: ${{ vars.A11Y_OWNER_CODE }}
@@ -74,7 +109,8 @@ jobs:
   # failed API call fails it, and the owner job below is then skipped.
   on-main:
     name: Is the deployed commit on main?
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    needs: which-deployment
+    if: needs.which-deployment.outputs.gate == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
@@ -100,10 +136,13 @@ jobs:
   # Firefox's one desktop project beside it. Each signs in and out on its
   # own, and the password still reaches one step of one job definition. The
   # matrix holds only the browsers, the one value GitHub adds to the name.
+  # It names the first job as well as the main check, so the password's job
+  # never leans on one link: the stories project's production deployments
+  # are main commits too.
   a11y-owner:
     name: Owner screens on main previews, signed in
-    needs: on-main
-    if: needs.on-main.outputs.on_main == 'true'
+    needs: [which-deployment, on-main]
+    if: needs.which-deployment.outputs.gate == 'true' && needs.on-main.outputs.on_main == 'true'
     runs-on: ubuntu-26.04
     container:
       image: mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f # v1.64.1-noble
@@ -137,7 +176,7 @@ jobs:
           npm run a11y -- ${projects}
         env:
           A11Y_SCOPE: owner
-          A11Y_BASE_URL: ${{ github.event.deployment_status.environment_url }}
+          A11Y_BASE_URL: ${{ needs.which-deployment.outputs.url }}
           A11Y_OWNER_EMAIL: ${{ vars.A11Y_OWNER_EMAIL }}
           A11Y_OWNER_PASSWORD: ${{ secrets.A11Y_OWNER_PASSWORD }}
           A11Y_OWNER_CODE: ${{ vars.A11Y_OWNER_CODE }}

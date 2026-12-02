@@ -1,0 +1,35 @@
+{
+  "deployment": {
+    "id": 8194136063,
+    "sha": "98db2ec5bfb121437e01bbfe20d203f64505f963",
+    "ref": "98db2ec5bfb121437e01bbfe20d203f64505f963",
+    "task": "deploy",
+    "environment": "Preview",
+    "original_environment": "Preview",
+    "production_environment": false,
+    "transient_environment": false,
+    "description": null,
+    "payload": {},
+    "created_at": "2026-12-01T11:25:41Z",
+    "creator": {
+      "login": "vercel[bot]",
+      "id": 35613825,
+      "type": "Bot"
+    }
+  },
+  "deployment_status": {
+    "id": 23596028993,
+    "state": "success",
+    "environment": "Preview",
+    "description": "Deployment has completed",
+    "target_url": "https://accessible-menu-v3prtaar9-michael-states-projects.vercel.app",
+    "log_url": "https://accessible-menu-v3prtaar9-michael-states-projects.vercel.app",
+    "environment_url": "https://accessible-menu-v3prtaar9-michael-states-projects.vercel.app",
+    "created_at": "2026-12-01T11:25:42Z",
+    "creator": {
+      "login": "vercel[bot]",
+      "id": 35613825,
+      "type": "Bot"
+    }
+  }
+}
