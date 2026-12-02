@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { TitledReset } from "./focus-reset-titled";
 import { useResetShape } from "./listen";
 
 // The dialog's wait (D-136, D-241), FIRST_FOCUS_WAIT_MS in src/ui. Written
@@ -31,6 +32,10 @@ const NAMED_WAIT_MS = 100;
 // the page in the commit that places focus, the shape Safari's VoiceOver
 // has dropped twice (D-136, D-241). Every stop sits before the skip link,
 // so the next Tab is the skip link in each shape.
+//
+// Round 2 adds a fourth, "titled": the stop named with the page's own
+// title. It is a component of its own, focus-reset-titled.tsx, which
+// places its own focus, so under it this one only notes the path.
 export function FocusReset({ name }: { name: string }) {
   const pathname = usePathname();
   const previous = useRef(pathname);
@@ -41,6 +46,7 @@ export function FocusReset({ name }: { name: string }) {
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
+    if (shape === "titled") return;
     if (shape === "named") {
       named.current?.focus({ preventScroll: true });
       return;
@@ -54,6 +60,8 @@ export function FocusReset({ name }: { name: string }) {
     }, NAMED_WAIT_MS);
     return () => window.clearTimeout(timer);
   }, [pathname, shape]);
+
+  if (shape === "titled") return <TitledReset />;
 
   return (
     <>

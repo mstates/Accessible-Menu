@@ -40,6 +40,7 @@ export function ListenSettings({ strings }: { strings: Strings }) {
     today: strings.reset.today,
     named: strings.reset.named,
     "named-late": strings.reset.namedLate,
+    titled: strings.reset.titled,
   };
   const flashWords = {
     today: strings.flash.today,

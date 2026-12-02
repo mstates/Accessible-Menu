@@ -2,9 +2,11 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ReactNode } from "react";
 import { Button } from "../src/ui/Button";
 import { Form, FormErrors, type FormError } from "../src/ui/Form";
+import { FormErrorsButtons } from "../src/ui/FormErrorsButtons";
 import { focusTarget, type FocusTarget } from "../src/ui/form-focus";
 import { FormErrorsLaterTask } from "../src/ui/FormErrorsLaterTask";
 import { FormErrorsOwnJump } from "../src/ui/FormErrorsOwnJump";
+import { FormErrorsReplaceJump } from "../src/ui/FormErrorsReplaceJump";
 import { TextField } from "../src/ui/TextField";
 import { useSummaryFocus } from "../src/ui/useSummaryFocus";
 
@@ -163,6 +165,64 @@ export const FocusAfterTheWait: Story = {
           errors={errors}
           failure={null}
           afterMs={100}
+        />
+      )}
+    />
+  ),
+};
+
+// Round 2, after what round 1 heard: on the iPhone all four shapes above
+// were silent, and on the Mac only the browser's own jump read the field
+// whole on a first press.
+
+// The browser's own jump, made by replacing the address, so the press adds
+// no history entry.
+export const OwnJumpNoHistoryEntry: Story = {
+  name: "The browser's own jump, no history entry",
+  render: () => (
+    <SaveByOnePress
+      summary={(errors) => (
+        <FormErrorsReplaceJump
+          id={SUMMARY_ID}
+          heading={HEADING}
+          errors={errors}
+          failure={null}
+        />
+      )}
+    />
+  ),
+};
+
+// Each entry is a button, and its press focuses the field.
+export const EntriesAsButtons: Story = {
+  name: "Entries as buttons",
+  render: () => (
+    <SaveByOnePress
+      summary={(errors) => (
+        <FormErrorsButtons
+          id={SUMMARY_ID}
+          heading={HEADING}
+          errors={errors}
+          failure={null}
+        />
+      )}
+    />
+  ),
+};
+
+// Round 1's later task, with a wait of about 700 ms before focus moves:
+// here to rule a long wait in or out.
+export const FocusAfterALongWait: Story = {
+  name: "Focus after a long wait",
+  render: () => (
+    <SaveByOnePress
+      summary={(errors) => (
+        <FormErrorsLaterTask
+          id={SUMMARY_ID}
+          heading={HEADING}
+          errors={errors}
+          failure={null}
+          afterMs={700}
         />
       )}
     />

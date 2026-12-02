@@ -59,6 +59,7 @@ export const en = {
       today: "As it is today, an empty stop",
       named: "Named, Top of page, focused at once",
       namedLate: "Named after the wait, the empty stop first",
+      titled: "Named with the page's title, focused at once",
     },
     flash: {
       label: "A page load with a flash",

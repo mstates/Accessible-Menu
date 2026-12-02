@@ -14,7 +14,7 @@ import { useSyncExternalStore } from "react";
 // on this branch notes what held focus as the page woke and each move of
 // focus for three seconds after, and /listen shows the last one.
 
-export const RESET_SHAPES = ["today", "named", "named-late"] as const;
+export const RESET_SHAPES = ["today", "named", "named-late", "titled"] as const;
 export type ResetShape = (typeof RESET_SHAPES)[number];
 
 export const FLASH_SHAPES = ["today", "kept"] as const;
