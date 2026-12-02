@@ -5,6 +5,7 @@ import type { Copy } from "@/copy";
 import { fill } from "@/copy/fill";
 import { clearedNoticeCookie, readNotice, type NoticeKey } from "@/core/notice";
 import { Banner, type BannerKind } from "@/ui/Banner";
+import { useFlashArrival } from "./useFlashArrival";
 
 type Props = {
   copy: Copy;
@@ -105,6 +106,10 @@ export function NoticeBanner({
   useEffect(() => {
     document.cookie = clearedNoticeCookie(path);
   }, [path]);
+
+  // The branch listen-focus only (Q-185): the focus record, and the
+  // candidate when /listen chose it.
+  useFlashArrival(ref);
 
   useEffect(() => {
     const restored = (event: PageTransitionEvent) => {

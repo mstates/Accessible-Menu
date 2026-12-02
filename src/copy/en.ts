@@ -45,6 +45,42 @@ export const en = {
     heading: "Accessible Menu",
     lead: "A restaurant menu anyone can read.",
   },
+  // The branch listen-focus only, never merged: the page that chooses a
+  // candidate to hear (Q-155, Q-185) and shows the last flash's focus
+  // record, and the name the focus reset's named stop carries.
+  listen: {
+    title: "Listening settings",
+    heading: "Listening settings",
+    lead: "For the listening branch only. Each choice is kept in this browser until you change it.",
+    toApp: "Go to your restaurants",
+    topOfPage: "Top of page",
+    reset: {
+      label: "After a link press",
+      today: "As it is today, an empty stop",
+      named: "Named, Top of page, focused at once",
+      namedLate: "Named after the wait, the empty stop first",
+    },
+    flash: {
+      label: "A page load with a flash",
+      today: "As it is today, the served autofocus alone",
+      kept: "Kept on the button",
+    },
+    record: {
+      heading: "The last flash and where focus went",
+      none: "No flash has loaded in this browser yet.",
+      page: "Page: {path}",
+      shape: "Shape: {shape}",
+      tab: "Tab: {visibility}. Window focused: {focused}.",
+      yes: "yes",
+      no: "no",
+      start: "{ms} ms. As the page woke, focus was on {target}.",
+      in: "{ms} ms. Focus arrived on {target}.",
+      out: "{ms} ms. Focus left {target} for nothing.",
+      moved: "{ms} ms. The candidate moved focus to {target}.",
+      key: "{ms} ms. The first key press.",
+      pointer: "{ms} ms. The first pointer press.",
+    },
+  },
   owner: {
     title: "Owner dashboard",
     heading: "Owner dashboard",

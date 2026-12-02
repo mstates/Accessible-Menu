@@ -19,7 +19,7 @@ export default function RootLayout({
         <meta name="text-scale" content="scale" />
       </head>
       <body className="min-h-screen bg-background text-foreground">
-        <FocusReset />
+        <FocusReset name={en.listen.topOfPage} />
         <KeepRouteAnnouncer />
         <a
           href="#main"
