@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ReactNode } from "react";
 import { Button } from "../src/ui/Button";
 import { Form, FormErrors, type FormError } from "../src/ui/Form";
+import { FormErrorsButtonJump } from "../src/ui/FormErrorsButtonJump";
 import { FormErrorsButtons } from "../src/ui/FormErrorsButtons";
 import { focusTarget, type FocusTarget } from "../src/ui/form-focus";
+import { FormErrorsLaterJump } from "../src/ui/FormErrorsLaterJump";
 import { FormErrorsLaterTask } from "../src/ui/FormErrorsLaterTask";
 import { FormErrorsOwnJump } from "../src/ui/FormErrorsOwnJump";
 import { FormErrorsReplaceJump } from "../src/ui/FormErrorsReplaceJump";
@@ -218,6 +220,49 @@ export const FocusAfterALongWait: Story = {
     <SaveByOnePress
       summary={(errors) => (
         <FormErrorsLaterTask
+          id={SUMMARY_ID}
+          heading={HEADING}
+          errors={errors}
+          failure={null}
+          afterMs={700}
+        />
+      )}
+    />
+  ),
+};
+
+// Round 3, after what round 2 heard: on the Mac only a move made by the
+// browser read the field whole on a first press, and on the iPhone only a
+// button, or a link whose focus waited about 700 ms, spoke. Each story
+// below joins two of those.
+
+// Each entry is a button, and its press makes the browser's own jump by
+// replacing the address, so the browser moves focus and no history entry
+// is added.
+export const ButtonMakesOwnJump: Story = {
+  name: "A button makes the browser's own jump",
+  render: () => (
+    <SaveByOnePress
+      summary={(errors) => (
+        <FormErrorsButtonJump
+          id={SUMMARY_ID}
+          heading={HEADING}
+          errors={errors}
+          failure={null}
+        />
+      )}
+    />
+  ),
+};
+
+// Each entry is a link, and about 700 ms after its press the browser's own
+// jump is made the same way.
+export const OwnJumpAfterALongWait: Story = {
+  name: "A link makes the browser's own jump after the wait",
+  render: () => (
+    <SaveByOnePress
+      summary={(errors) => (
+        <FormErrorsLaterJump
           id={SUMMARY_ID}
           heading={HEADING}
           errors={errors}

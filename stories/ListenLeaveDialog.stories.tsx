@@ -8,7 +8,9 @@ import {
   type ComponentType,
 } from "react";
 import { AlertDialog } from "../src/ui/AlertDialog";
+import { AlertDialogBaseline } from "../src/ui/AlertDialogBaseline";
 import { AlertDialogKeepsFocus } from "../src/ui/AlertDialogKeepsFocus";
+import { AlertDialogNamedByBoth } from "../src/ui/AlertDialogNamedByBoth";
 import { AlertDialogQuestionOnKeep } from "../src/ui/AlertDialogQuestionOnKeep";
 import { AlertDialogSentenceOnKeep } from "../src/ui/AlertDialogSentenceOnKeep";
 import { AlertDialogSentencePlain } from "../src/ui/AlertDialogSentencePlain";
@@ -133,4 +135,24 @@ export const QuestionOnKeepDeleteQuestion: Story = {
 export const DialogKeepsFocus: Story = {
   name: "The dialog keeps focus",
   render: () => <Asking Dialog={AlertDialogKeepsFocus} />,
+};
+
+// Round 3, after what round 2 heard: the dialog that keeps focus says its
+// question whole on both devices, and on the iPhone carries the sentence
+// on every stop, since the sentence describes the dialog. Both stories
+// below leave focus to React Aria, with no move of ours.
+
+// The baseline. React Aria's dialog with nothing added: it keeps the focus
+// React Aria gives it, it is named by its question alone, and the sentence
+// is plain text, tied to nothing.
+export const ReactAriaDefault: Story = {
+  name: "React Aria's default, nothing added",
+  render: () => <Asking Dialog={AlertDialogBaseline} />,
+};
+
+// The same, with the dialog named by its question and its sentence
+// together and described by nothing.
+export const NamedByQuestionAndSentence: Story = {
+  name: "Named by the question and the sentence",
+  render: () => <Asking Dialog={AlertDialogNamedByBoth} />,
 };
