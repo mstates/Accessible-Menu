@@ -23,7 +23,7 @@ import {
 } from "../../src/features/owner/allergens/allergen-words";
 import {
   addedSentence,
-  deleteQuestion,
+  deleteBody,
   fieldSuffix,
   notSavedSentence,
   problemText,
@@ -76,17 +76,23 @@ describe("the rows on a dish's or a section's page", () => {
     );
   });
 
-  it("ask before every delete, naming the options when there are some (D-221)", () => {
+  it("ask before every delete, the body naming the list and its options when there are some (D-221, D-254)", () => {
     expect(
-      deleteQuestion(dishWords, "Choose one side", {
-        sections: 0,
-        dishes: 0,
-        options: 3,
-      }),
-    ).toBe("Delete Choose one side, with its 3 options?");
-    expect(deleteQuestion(dishWords, "Add on", HOLDS_NOTHING)).toBe(
-      "Delete Add on?",
+      deleteBody(
+        dishWords,
+        "Choose one side",
+        { sections: 0, dishes: 0, options: 3 },
+        null,
+      ),
+    ).toBe(
+      "This deletes Choose one side and its 3 options. You cannot get it back.",
     );
+    expect(deleteBody(dishWords, "Add on", HOLDS_NOTHING, null)).toBe(
+      "This deletes Add on. You cannot get it back.",
+    );
+    expect(dishWords.strings.deleteTitle).toBe("Delete choice list?");
+    expect(dishWords.strings.deleteConfirm).toBe("Delete choice list");
+    expect(sectionWords.strings.deleteTitle).toBe("Delete choice list?");
     expect(dishWords.strings.keep).toBe("Keep");
   });
 

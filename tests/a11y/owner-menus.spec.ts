@@ -21,7 +21,7 @@ import {
 } from "./checks";
 import { expectLabelShape } from "./label-shape";
 import { ownerEnv, ownerFixture, type OwnerFixture } from "./owner-env";
-import { listRowChecks, stopClock } from "./owner-lists";
+import { deleteBodyOf, listRowChecks, stopClock } from "./owner-lists";
 import { restaurantName } from "./pages";
 import { expectWrites, guardWrites } from "./write-guard";
 
@@ -86,7 +86,7 @@ listRowChecks({
       const { withSections } = ownerFixture();
       return {
         name: withSections.name,
-        question: deleteQuestion(withSections),
+        body: deleteBody(withSections),
       };
     },
     // A menu that holds nothing asks by its name alone (D-221).
@@ -94,7 +94,10 @@ listRowChecks({
       const { empty } = ownerFixture();
       return {
         name: empty.name,
-        question: fill(strings.deleteAskEmpty, { menu: empty.name }),
+        body: deleteBodyOf(
+          fill(strings.deleteBodyEmpty, { menu: empty.name }),
+          follows(empty.id),
+        ),
       };
     },
   },
@@ -278,37 +281,51 @@ test("each menu's row says under its name whether it is published, as text tied 
 });
 
 // What a menu holds, as the setup counted it: its sections and their dishes.
-type Holds = { name: string; sections: number; dishes: number };
+type Holds = { id: string; name: string; sections: number; dishes: number };
 
-// What the confirmation asks, which is also its name (D-119). It names the
-// menu's sections, and their dishes when they hold any.
-function deleteQuestion({ name: menu, sections, dishes }: Holds): string {
-  const counted = (words: { one: string; other: string }, count: number) =>
-    fill(count === 1 ? words.one : words.other, { count });
-  return dishes > 0
-    ? fill(strings.deleteAskBoth, {
-        menu,
-        sections: counted(strings.sectionCount, sections),
-        dishes: counted(strings.dishCount, dishes),
-      })
-    : fill(strings.deleteAsk, {
-        menu,
-        sections: counted(strings.sectionCount, sections),
-      });
+// What follows a delete of this menu, said in the confirmation's body when
+// the menu is published (D-82): the setup wrote each menu's state.
+function follows(id: string): string | null {
+  const published = ownerFixture().states.find((menu) => menu.id === id);
+  return published?.published ? strings.deletePublished : null;
 }
 
-// The confirmation and its two answers. Every locator is scoped to the
-// dialog: Playwright still finds the controls behind it by role, since its
-// role engine does not know the page there is inert.
-function confirmation(page: Page, menu: Holds) {
+// What the confirmation says under its title (D-119, D-254). It names the
+// menu and its sections, and their dishes when they hold any.
+function deleteBody({ id, name: menu, sections, dishes }: Holds): string {
+  const counted = (words: { one: string; other: string }, count: number) =>
+    fill(count === 1 ? words.one : words.other, { count });
+  return deleteBodyOf(
+    dishes > 0
+      ? fill(strings.deleteBodyBoth, {
+          menu,
+          sections: counted(strings.sectionCount, sections),
+          dishes: counted(strings.dishCount, dishes),
+        })
+      : fill(strings.deleteBody, {
+          menu,
+          sections: counted(strings.sectionCount, sections),
+        }),
+    follows(id),
+  );
+}
+
+// The confirmation and its two answers. It is named by its title, which
+// names no menu (D-254). Every locator is scoped to the dialog: Playwright
+// still finds the controls behind it by role, since its role engine does
+// not know the page there is inert.
+function confirmation(page: Page) {
   const dialog = page.getByRole("alertdialog", {
-    name: deleteQuestion(menu),
+    name: strings.deleteTitle,
     exact: true,
   });
   return {
     dialog,
     keep: dialog.getByRole("button", { name: strings.keep, exact: true }),
-    confirm: dialog.getByRole("button", { name: strings.remove, exact: true }),
+    confirm: dialog.getByRole("button", {
+      name: strings.deleteConfirm,
+      exact: true,
+    }),
   };
 }
 
@@ -347,7 +364,7 @@ test(
   async ({ page }) => {
     const { withSections } = ownerFixture();
     await openMenus(page);
-    const { dialog, keep } = confirmation(page, withSections);
+    const { dialog, keep } = confirmation(page);
     await rowButton(page, strings.remove, withSections.name).focus();
     await page.keyboard.press("Enter");
     await expect(keep).toBeFocused();
@@ -367,7 +384,7 @@ test(
     await setLargestText(page);
     await openMenus(page);
     await expectRootAtLargest(page);
-    const { dialog, keep, confirm } = confirmation(page, withSections);
+    const { dialog, keep, confirm } = confirmation(page);
     await rowButton(page, strings.remove, withSections.name).focus();
     await page.keyboard.press("Enter");
     await expect(keep).toBeFocused();
@@ -430,7 +447,7 @@ test(
     const { withSections } = ownerFixture();
     await openMenus(page);
     const rowDelete = rowButton(page, strings.remove, withSections.name);
-    const { dialog, keep } = confirmation(page, withSections);
+    const { dialog, keep } = confirmation(page);
 
     await stopClock(page);
     await rowDelete.focus();
@@ -473,7 +490,7 @@ test(
     const { withSections } = ownerFixture();
     const names = await openMenus(page);
     const rowDelete = rowButton(page, strings.remove, withSections.name);
-    const { dialog, keep, confirm } = confirmation(page, withSections);
+    const { dialog, keep, confirm } = confirmation(page);
 
     await stopClock(page);
     await rowDelete.focus();
@@ -509,7 +526,7 @@ test(
     const { withSections } = ownerFixture();
     const names = await openMenus(page);
     const rowDelete = rowButton(page, strings.remove, withSections.name);
-    const { dialog, keep, confirm } = confirmation(page, withSections);
+    const { dialog, keep, confirm } = confirmation(page);
 
     await stopClock(page);
     await rowDelete.tap();
@@ -552,7 +569,7 @@ test(
     const index = names.indexOf(withSections.name);
     const neighbor = names[index + 1] ?? names[index - 1] ?? "";
     const rowDelete = rowButton(page, strings.remove, withSections.name);
-    const { dialog, keep, confirm } = confirmation(page, withSections);
+    const { dialog, keep, confirm } = confirmation(page);
 
     await stopClock(page);
     await rowDelete.tap();
@@ -600,7 +617,7 @@ test(
     const { withSections } = ownerFixture();
     const names = await openMenus(page);
     const rowDelete = rowButton(page, strings.remove, withSections.name);
-    const { dialog, keep, confirm } = confirmation(page, withSections);
+    const { dialog, keep, confirm } = confirmation(page);
 
     await stopClock(page);
     await rowDelete.evaluate((element: HTMLElement) => element.click());

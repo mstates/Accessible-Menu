@@ -10,7 +10,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture, ownerStatePath } from "../a11y/owner-env";
-import { hearLog, heard } from "../a11y/owner-lists";
+import { deleteBodyOf, hearLog, heard } from "../a11y/owner-lists";
 import { restaurantName } from "../a11y/pages";
 
 // Choice lists as rows on a dish's Choice lists page (D-222) and a
@@ -96,21 +96,29 @@ async function confirmByKey(page: Page, dialog: ReturnType<Page["locator"]>) {
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    dialog.getByRole("button", { name: strings.lists.remove, exact: true }),
+    dialog.getByRole("button", {
+      name: strings.lists.deleteConfirm,
+      exact: true,
+    }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
 }
 
 // Delete on a list asks first, whatever it holds (D-221): the dialog named
-// by its question, then the confirmation by key.
+// by its title and described by its body, which names the list (D-254),
+// then the confirmation by key.
 async function deleteThroughDialog(
   page: Page,
   lead: string,
-  question: string,
+  body: string,
 ): Promise<void> {
   await listButton(page, strings.lists.remove, lead).click();
-  const dialog = page.getByRole("alertdialog", { name: question, exact: true });
+  const dialog = page.getByRole("alertdialog", {
+    name: strings.lists.deleteTitle,
+    exact: true,
+  });
   await expect(dialog).toHaveCount(1);
+  await expect(dialog).toHaveAccessibleDescription(body);
   await confirmByKey(page, dialog);
 }
 
@@ -200,7 +208,7 @@ test("a list added by lead on the section's page and on a dish's page is said on
   await deleteThroughDialog(
     page,
     "Add on",
-    fill(strings.lists.deleteAskEmpty, { list: "Add on" }),
+    deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
   );
   await expect
     .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -253,10 +261,12 @@ test("a list added by lead on the section's page and on a dish's page is said on
   await deleteThroughDialog(
     page,
     "Choose a sauce",
-    fill(strings.lists.deleteAsk, {
-      list: "Choose a sauce",
-      options: fill(strings.lists.optionCount.one, { count: 1 }),
-    }),
+    deleteBodyOf(
+      fill(strings.lists.deleteBody, {
+        list: "Choose a sauce",
+        options: fill(strings.lists.optionCount.one, { count: 1 }),
+      }),
+    ),
   );
   await expect
     .poll(() =>
@@ -343,7 +353,7 @@ test("the lead changes by typing and by a suggestion chosen, each saying Saved. 
   await deleteThroughDialog(
     page,
     "Add on",
-    fill(strings.lists.deleteAskEmpty, { list: "Add on" }),
+    deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
   );
   await expect
     .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -425,7 +435,7 @@ test("Move up and Move down land and read back in order after a reload", async (
     await deleteThroughDialog(
       page,
       "Add on",
-      fill(strings.lists.deleteAskEmpty, { list: "Add on" }),
+      deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
     );
     await expect
       .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -463,12 +473,22 @@ test("Delete on a list with options asks, naming them, Keep sends nothing, and D
   await openPath(page, restaurantSectionPath(code, emptySection.id));
   const before = await writesSoFar();
   await listButton(page, strings.lists.remove, lead).click();
-  const question = fill(strings.lists.deleteAsk, {
-    list: lead,
-    options: fill(strings.lists.optionCount.one, { count: 1 }),
+  const dialog = page.getByRole("alertdialog", {
+    name: strings.lists.deleteTitle,
+    exact: true,
   });
-  const dialog = page.getByRole("alertdialog", { name: question, exact: true });
   await expect(dialog).toHaveCount(1);
+  await expect(
+    dialog,
+    "the body names the list and its option (D-254)",
+  ).toHaveAccessibleDescription(
+    deleteBodyOf(
+      fill(strings.lists.deleteBody, {
+        list: lead,
+        options: fill(strings.lists.optionCount.one, { count: 1 }),
+      }),
+    ),
+  );
   await dialog
     .getByRole("button", { name: strings.lists.keep, exact: true })
     .click();

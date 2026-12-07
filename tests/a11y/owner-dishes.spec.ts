@@ -21,7 +21,7 @@ import {
 } from "./checks";
 import { ownerEnv, ownerFixture } from "./owner-env";
 import { breadcrumbMarks, sectionControls } from "./owner-controls";
-import { listRowChecks, stopClock } from "./owner-lists";
+import { deleteBodyOf, listRowChecks, stopClock } from "./owner-lists";
 import { restaurantName } from "./pages";
 import { expectWrites, guardWrites } from "./write-guard";
 
@@ -110,13 +110,15 @@ listRowChecks({
     restaurantSectionPath(code, "00000000-0000-4000-8000-000000000000"),
   ],
   // Every delete asks first (D-221). A dish holds nothing a delete counts,
-  // so no row asks with a count, and the question is the dish's name alone.
+  // so no row asks with a count, and the body names the dish alone.
   deletes: {
     empty: () => {
       const { market } = ownerFixture().dishes;
       return {
         name: market.name,
-        question: fill(strings.deleteAskEmpty, { dish: market.name }),
+        body: deleteBodyOf(
+          fill(strings.deleteBodyEmpty, { dish: market.name }),
+        ),
       };
     },
   },
@@ -451,28 +453,30 @@ test("a section's choice list reads as a row with its link and buttons named by 
   ).toHaveCount(1);
 });
 
-// D-119, D-166, D-221: every delete asks first, and a list with options
-// names them. The question is the dialog's name; focus goes to Keep; Keep
-// sends nothing.
+// D-119, D-166, D-221, D-254: every delete asks first, and a list with
+// options names them in the dialog's body, its description. The title is
+// the dialog's name; focus goes to Keep; Keep sends nothing.
 test(
   "Delete on a choice list with options asks first, with focus on Keep, and Keep sends nothing",
   { tag: "@dialog" },
   async ({ page }) => {
     const { lists } = ownerFixture();
     const lead = lists.section.lead;
-    const question = fill(choices.lists.deleteAsk, {
-      list: lead,
-      options: fill(
-        lists.section.options === 1
-          ? choices.lists.optionCount.one
-          : choices.lists.optionCount.other,
-        { count: lists.section.options },
-      ),
-    });
+    const body = deleteBodyOf(
+      fill(choices.lists.deleteBody, {
+        list: lead,
+        options: fill(
+          lists.section.options === 1
+            ? choices.lists.optionCount.one
+            : choices.lists.optionCount.other,
+          { count: lists.section.options },
+        ),
+      }),
+    );
     await openDishes(page);
     const rowDelete = listButton(page, choices.lists.remove, lead);
     const dialog = page.getByRole("alertdialog", {
-      name: question,
+      name: choices.lists.deleteTitle,
       exact: true,
     });
     const keep = dialog.getByRole("button", {
@@ -481,12 +485,21 @@ test(
     });
     await rowDelete.focus();
     await page.keyboard.press("Enter");
-    await expect(dialog, "an alert dialog named by its question").toHaveCount(
-      1,
-    );
+    await expect(dialog, "an alert dialog named by its title").toHaveCount(1);
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
-      question,
+      choices.lists.deleteTitle,
     );
+    await expect(
+      dialog,
+      "described by its body, which names the list and its options",
+    ).toHaveAccessibleDescription(body);
+    await expect(
+      dialog.getByRole("button", {
+        name: choices.lists.deleteConfirm,
+        exact: true,
+      }),
+      "the confirming button says its action",
+    ).toHaveCount(1);
     await expect(keep, "focus moves to Keep (D-136)").toBeFocused();
     await expectNoMissingIds(page);
     await expectNoAxeViolations(page);
@@ -519,7 +532,7 @@ test(
       exact: true,
     });
     const confirm = dialog.getByRole("button", {
-      name: choices.lists.remove,
+      name: choices.lists.deleteConfirm,
       exact: true,
     });
     await stopClock(page);

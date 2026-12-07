@@ -52,4 +52,12 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+
+  /* A summary entry's jump is the browser's own move to the field, which
+     would put the field at the very top of the screen and its label, which
+     sits above it, out of sight (Q-183). The margin keeps the label on
+     screen. Only a form holds such a target, and no diner page has one. */
+  form :target {
+    scroll-margin-top: 6rem;
+  }
 }

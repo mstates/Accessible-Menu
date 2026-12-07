@@ -19,7 +19,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture, ownerStatePath } from "../a11y/owner-env";
-import { hearLog, heard } from "../a11y/owner-lists";
+import { deleteBodyOf, hearLog, heard } from "../a11y/owner-lists";
 import { expectNamedByOneLabel } from "./chrome-name";
 import { saveAndLand } from "./save";
 
@@ -81,16 +81,19 @@ function tryAgainButton(page: Page) {
 async function confirmDishDelete(page: Page, dish: string): Promise<void> {
   const dishes = en.owner.dishes;
   const dialog = page.getByRole("alertdialog", {
-    name: fill(dishes.deleteAskEmpty, { dish }),
+    name: dishes.deleteTitle,
     exact: true,
   });
   await expect(dialog).toHaveCount(1);
+  await expect(dialog).toHaveAccessibleDescription(
+    deleteBodyOf(fill(dishes.deleteBodyEmpty, { dish })),
+  );
   await expect(
     dialog.getByRole("button", { name: dishes.keep, exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    dialog.getByRole("button", { name: dishes.remove, exact: true }),
+    dialog.getByRole("button", { name: dishes.deleteConfirm, exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);

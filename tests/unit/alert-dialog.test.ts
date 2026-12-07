@@ -1,4 +1,6 @@
+import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
+import type { AlertDialog } from "../../src/ui/AlertDialog";
 import {
   confirmCounts,
   CONFIRM_GUARD_MS,
@@ -82,5 +84,25 @@ describe("the confirmation's double-tap guard (D-119)", () => {
 describe("the first focus of a dialog (D-136)", () => {
   it("moves to the first stop a tenth of a second after the dialog opens", () => {
     expect(FIRST_FOCUS_WAIT_MS).toBe(100);
+  });
+});
+
+// The dialog stands on its body (D-254), so the primitive's type refuses a
+// confirmation without one. The proof is the type check: with the
+// description optional again, the line below is an unused expectation and
+// npm run typecheck fails.
+describe("the confirmation's body (D-254)", () => {
+  it("is required, so a confirmation without one does not compile", () => {
+    const answers = {
+      isOpen: true,
+      title: "Delete menu?",
+      keepLabel: "Keep",
+      confirmLabel: "Delete menu",
+      onKeep: () => {},
+      onConfirm: () => {},
+    };
+    // @ts-expect-error a confirmation needs its description
+    const withoutBody: ComponentProps<typeof AlertDialog> = answers;
+    expect(withoutBody).not.toHaveProperty("description");
   });
 });

@@ -8,12 +8,14 @@ import { useFirstFocus } from "./useFirstFocus";
 
 type Props = {
   isOpen: boolean;
-  // The question, which is also the dialog's name: "Delete Lunch, with its
-  // 4 sections?"
+  // A short question, which is the dialog's name: "Delete menu?" It never
+  // repeats the body.
   title: string;
-  // One more sentence under the question, read after the name when the
-  // dialog takes focus: that a published menu leaves diners at once.
-  description?: string;
+  // The body, which is the dialog's description, and what the dialog
+  // stands on (D-254): it names the thing, says what goes with it and what
+  // follows, and makes sense with no title before it. "This deletes Lunch
+  // and its 4 sections. You cannot get it back." Always there.
+  description: string;
   keepLabel: string;
   confirmLabel: string;
   // Keep, or Escape. Nothing is sent.
@@ -23,12 +25,19 @@ type Props = {
 
 // The one dialog (D-119, D-221): the question before a row's delete, with
 // two answers. Semantics, the focus trap, Escape, and the inert
-// page behind it come from React Aria. The question is the dialog's heading
-// and its name. The dialog takes focus first, so the question is read, and a
-// tenth of a second later focus moves to Keep (D-136): Enter, or a key held a
-// moment too long, does nothing on the dialog and keeps on Keep. A press
-// outside does nothing, there is no close button, and nothing moves or fades:
-// a dialog that asks about a delete should be plain.
+// page behind it come from React Aria. The title is the dialog's heading
+// and its name, and the body its description. The dialog takes focus first,
+// and a tenth of a second later focus moves to Keep (D-136): Enter, or a key
+// held a moment too long, does nothing on the dialog and keeps on Keep. A
+// press outside does nothing, there is no close button, and nothing moves
+// or fades: a dialog that asks about a delete should be plain.
+//
+// The dialog stands on its body (Michael, December 7, 2026, D-254). With
+// focus on Keep, VoiceOver on the iPhone says the button and the dialog's
+// description and not its name, and on the Mac in Safari the button, then
+// the name and the description, so the body is what every reader hears. It
+// is required, and the confirming button says its action in its own words,
+// "Delete menu", never a bare yes.
 //
 // The page that opens it decides what happens next, and it closes the
 // dialog before it does anything else: while the dialog is open the page
@@ -62,16 +71,14 @@ export function AlertDialog({
         <Dialog
           role="alertdialog"
           className="outline-none"
-          aria-describedby={description ? descriptionId : undefined}
+          aria-describedby={descriptionId}
         >
           <Heading slot="title" className="text-xl font-bold">
             {title}
           </Heading>
-          {description ? (
-            <p id={descriptionId} className="mt-3">
-              {description}
-            </p>
-          ) : null}
+          <p id={descriptionId} className="mt-3">
+            {description}
+          </p>
           <Answers
             keepLabel={keepLabel}
             confirmLabel={confirmLabel}

@@ -53,12 +53,15 @@ export type ListStrings = {
     grew?: string;
   };
   // For a list whose Delete asks first (D-221): the safe answer, the
-  // question by the row's name alone, and the questions that name what
-  // goes with a row that holds content (D-119).
+  // confirmation's title, the answer that deletes, the body's first
+  // sentence by the row's name alone, and the ones that name what goes
+  // with a row that holds content (D-119, D-254).
   keep?: string;
-  deleteAskEmpty?: string;
-  deleteAsk?: string;
-  deleteAskBoth?: string;
+  deleteTitle?: string;
+  deleteConfirm?: string;
+  deleteBodyEmpty?: string;
+  deleteBody?: string;
+  deleteBodyBoth?: string;
   sectionCount?: Counted;
   dishCount?: Counted;
   optionCount?: Counted;
@@ -180,20 +183,36 @@ export function notSavedSentence(
   return named(words, words.fields[field]?.notSaved ?? "", name);
 }
 
-// What a delete asks, which is also the confirmation's name (D-119, D-221):
-// "Delete Kids?" for a row that holds nothing, and for one that holds
-// content what goes with it, "Delete Lunch, with its 4 sections?", "Delete
-// Lunch, with its 4 sections and 12 dishes?", "Delete Starters, with its 3
-// dishes?", "Delete Choose one side, with its 3 options?" (D-166). Dishes
-// are named only when there are some.
-export function deleteQuestion(
+// What a delete's confirmation says under its title (D-119, D-221, D-254).
+// The dialog stands on this: a screen reader on a phone says it with the
+// button focus lands on and may not say the title, so it stands alone. It
+// names the row and what goes with it, "This deletes Kids.", "This deletes
+// Lunch and its 4 sections.", "This deletes Lunch and its 4 sections and 12
+// dishes.", "This deletes Starters and its 3 dishes.", "This deletes Choose
+// one side and its 3 options." (D-166), dishes named only when there are
+// some; then what follows for this row, when the list has a sentence for
+// it, that diners stop seeing a published menu; then that a delete cannot
+// be taken back.
+export function deleteBody(
   words: ListWords,
   name: string,
   held: Held,
+  follows: string | null,
 ): string {
+  return [deletes(words, name, held), follows, words.editing.deleteFinal]
+    .filter((sentence) => sentence !== null && sentence !== "")
+    .join(" ");
+}
+
+function deletes(words: ListWords, name: string, held: Held): string {
   const { strings } = words;
-  if (held.sections + held.dishes + held.options === 0) {
-    return named(words, strings.deleteAskEmpty ?? "", name);
+  // A list with no sentence for what a row holds names the row alone, so
+  // the body always names it.
+  if (
+    held.sections + held.dishes + held.options === 0 ||
+    strings.deleteBody === undefined
+  ) {
+    return named(words, strings.deleteBodyEmpty ?? "", name);
   }
   const dishes = strings.dishCount
     ? counted(strings.dishCount, held.dishes)
@@ -204,10 +223,10 @@ export function deleteQuestion(
   const options = strings.optionCount
     ? counted(strings.optionCount, held.options)
     : "";
-  if (held.sections > 0 && held.dishes > 0 && strings.deleteAskBoth) {
-    return named(words, strings.deleteAskBoth, name, { sections, dishes });
+  if (held.sections > 0 && held.dishes > 0 && strings.deleteBodyBoth) {
+    return named(words, strings.deleteBodyBoth, name, { sections, dishes });
   }
-  return named(words, strings.deleteAsk ?? "", name, {
+  return named(words, strings.deleteBody, name, {
     sections,
     dishes,
     options,

@@ -78,7 +78,7 @@ function MenuRows({
       options: 0,
     }),
     // A published menu leaves diners the moment it is deleted (D-82,
-    // migration 12).
+    // migration 12), which the confirmation's body says.
     describeDelete: (menu) => (menu.published ? strings.deletePublished : null),
     link: {
       label: strings.editSections,

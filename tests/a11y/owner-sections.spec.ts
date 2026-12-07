@@ -10,7 +10,7 @@ import {
 import { open, pageChecks } from "./checks";
 import { ownerEnv, ownerFixture } from "./owner-env";
 import { breadcrumbMarks, menuControls } from "./owner-controls";
-import { listRowChecks } from "./owner-lists";
+import { deleteBodyOf, listRowChecks } from "./owner-lists";
 import { expectInOrder, pageNav } from "./page-nav";
 import { restaurantName } from "./pages";
 import { guardWrites } from "./write-guard";
@@ -55,14 +55,14 @@ test.describe("a menu's page, with no sections", () => {
   pageChecks(emptyPath, { ...checks, snapshot: "menus-empty" });
 });
 
-// What the confirmation asks, which is also its name (D-119): the section
+// What the confirmation says under its title (D-119, D-254): the section
 // and the dishes that go with it.
-function deleteQuestion(section: string, dishes: number): string {
+function deleteBody(section: string, dishes: number): string {
   const counted = fill(
     dishes === 1 ? strings.dishCount.one : strings.dishCount.other,
     { count: dishes },
   );
-  return fill(strings.deleteAsk, { section, dishes: counted });
+  return deleteBodyOf(fill(strings.deleteBody, { section, dishes: counted }));
 }
 
 listRowChecks({
@@ -98,7 +98,7 @@ listRowChecks({
       const { withDishes } = ownerFixture();
       return {
         name: withDishes.name,
-        question: deleteQuestion(withDishes.name, withDishes.dishes),
+        body: deleteBody(withDishes.name, withDishes.dishes),
       };
     },
     // A section that holds nothing asks by its name alone (D-221).
@@ -106,7 +106,9 @@ listRowChecks({
       const { emptySection } = ownerFixture();
       return {
         name: emptySection.name,
-        question: fill(strings.deleteAskEmpty, { section: emptySection.name }),
+        body: deleteBodyOf(
+          fill(strings.deleteBodyEmpty, { section: emptySection.name }),
+        ),
       };
     },
   },

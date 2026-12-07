@@ -8,7 +8,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture } from "../a11y/owner-env";
-import { hearLog, heard } from "../a11y/owner-lists";
+import { deleteBodyOf, hearLog, heard } from "../a11y/owner-lists";
 import { restaurantName } from "../a11y/pages";
 import { saveAndLand } from "./save";
 
@@ -82,7 +82,10 @@ async function confirmByKey(page: Page, dialog: ReturnType<Page["locator"]>) {
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    dialog.getByRole("button", { name: choices.lists.remove, exact: true }),
+    dialog.getByRole("button", {
+      name: choices.lists.deleteConfirm,
+      exact: true,
+    }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
 }
@@ -198,7 +201,7 @@ test("the Choice lists line counts a list once it is added and reads None once i
   await expectNoMissingIds(page);
 
   // As it was: the list, holding no option, deleted through the dialog
-  // that asks by its name alone (D-221), confirmed by key.
+  // whose body names it alone (D-221, D-254), confirmed by key.
   await page
     .getByRole("button", {
       name: fill(choices.lists.rowAction, {
@@ -209,10 +212,13 @@ test("the Choice lists line counts a list once it is added and reads None once i
     })
     .click();
   const dialog = page.getByRole("alertdialog", {
-    name: fill(choices.lists.deleteAskEmpty, { list: lead }),
+    name: choices.lists.deleteTitle,
     exact: true,
   });
   await expect(dialog).toHaveCount(1);
+  await expect(dialog).toHaveAccessibleDescription(
+    deleteBodyOf(fill(choices.lists.deleteBodyEmpty, { list: lead })),
+  );
   await confirmByKey(page, dialog);
   await expect
     .poll(() => said(page, fill(choices.lists.deleted, { list: lead })))

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { focusTarget, SUMMARY_FROM } from "../../src/ui/form-focus";
+import {
+  focusTarget,
+  SUMMARY_FROM,
+  SUMMARY_JUMP_WAIT_MS,
+} from "../../src/ui/form-focus";
 
 // Where focus goes after a Save (D-229, Primer): the first invalid field
 // with fewer than three problems, the summary with three or more, and the
@@ -24,5 +28,13 @@ describe("focusTarget", () => {
   it("goes to the summary after a failure, whatever the count", () => {
     expect(focusTarget(0, true)).toBe("summary");
     expect(focusTarget(1, true)).toBe("summary");
+  });
+});
+
+// The wait before a summary entry's jump (Q-183) was chosen by ear, so a
+// change to it is a change someone listened to first.
+describe("SUMMARY_JUMP_WAIT_MS", () => {
+  it("is the 700 ms heard on December 2 and 5, 2026", () => {
+    expect(SUMMARY_JUMP_WAIT_MS).toBe(700);
   });
 });

@@ -1,8 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { en } from "../../src/copy";
-import { noticeCookie } from "../../src/core/notice";
-import { dashboardPath } from "../../src/features/owner/paths";
-import { expectFlashArrival, flashBanner } from "../a11y/saved-banner";
+import { NOTICE_COOKIE, noticeCookie } from "../../src/core/notice";
+import {
+  dashboardPath,
+  restaurantDetailsPath,
+} from "../../src/features/owner/paths";
+import { FLASH_KEPT_FOR_MS } from "../../src/features/owner/useFlashArrival";
+import { ownerEnv } from "../a11y/owner-env";
+import {
+  expectFlashArrival,
+  flashBanner,
+  setNotice,
+} from "../a11y/saved-banner";
 
 // The dashboard's results, on the stand-in (D-219). Stripe returns the
 // owner to /app/checkout?result=success or cancel, a route handler that
@@ -15,6 +24,15 @@ import { expectFlashArrival, flashBanner } from "../a11y/saved-banner";
 // again, a new document with the error flash. The gate pins the flashes'
 // arrival from the cookie (tests/a11y/owner-pages.spec.ts); Stripe itself
 // is never reached (D-108).
+//
+// And the watch a flash keeps on its dismiss button (Q-185,
+// useFlashArrival): VoiceOver in Chrome on the Mac moved focus to main
+// about 90 ms after the page woke, so for its first two seconds, and until
+// the owner's first press, focus that comes to rest on main goes back to
+// the button, one time only. What VoiceOver says of it is Michael's to
+// hear; this is the rule, on Details, by the notice cookie alone, with
+// nothing saved. It runs here and not in the gate, whose three engines at
+// four sizes would make a two second window a flake.
 
 const results = [
   ["cancel", "info", en.owner.billing.checkoutCancel],
@@ -139,4 +157,64 @@ test("a Start trial whose restaurant cannot be found loads the dashboard again a
     dashboardPath,
   ]);
   expect(posts, "one trial was sent").toBe(1);
+});
+
+const details = restaurantDetailsPath(ownerEnv().code);
+
+async function loadWithFlash(page: Page) {
+  await setNotice(page, "details-saved", details);
+  await page.goto(details);
+  const banner = flashBanner(page, "success");
+  await expect(banner).toHaveCount(1);
+  const dismiss = banner.getByRole("button", {
+    name: en.ui.banner.dismiss,
+    exact: true,
+  });
+  await expect(dismiss, "the served autofocus holds").toBeFocused();
+  // The watch starts when the flash wakes, which the cleared cookie shows.
+  await expect
+    .poll(async () => (await page.context().cookies()).map((each) => each.name))
+    .not.toContain(NOTICE_COOKIE);
+  return dismiss;
+}
+
+const focusMain = (page: Page) =>
+  page.evaluate(() => document.querySelector("main")?.focus());
+
+const mainIsActive = (page: Page) =>
+  page.evaluate(
+    () => document.activeElement === document.querySelector("main"),
+  );
+
+test("inside a flash's first two seconds, focus that comes to rest on main goes back to the dismiss button, one time only (Q-185)", async ({
+  page,
+}) => {
+  const dismiss = await loadWithFlash(page);
+  await focusMain(page);
+  await expect(dismiss, "focus goes back to the button").toBeFocused();
+  await focusMain(page);
+  await page.waitForTimeout(300);
+  expect(await mainIsActive(page), "the second time it is left alone").toBe(
+    true,
+  );
+});
+
+test("after the owner's first key press a flash moves nothing (Q-185)", async ({
+  page,
+}) => {
+  await loadWithFlash(page);
+  await page.keyboard.press("Shift");
+  await focusMain(page);
+  await page.waitForTimeout(300);
+  expect(await mainIsActive(page), "the owner has moved on").toBe(true);
+});
+
+test("after its first two seconds a flash moves nothing (Q-185)", async ({
+  page,
+}) => {
+  await loadWithFlash(page);
+  await page.waitForTimeout(FLASH_KEPT_FOR_MS + 200);
+  await focusMain(page);
+  await page.waitForTimeout(300);
+  expect(await mainIsActive(page), "the watch is over").toBe(true);
 });

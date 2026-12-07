@@ -12,8 +12,8 @@ type Props = {
 
 // The question before a link leaves a page with unsaved changes (D-229),
 // through the one dialog (D-119, D-136): the question is its name, the
-// note its description, Keep editing the first stop, and Leave the answer
-// the double-tap guard holds back for half a second.
+// note its body, which stands alone (D-254), Keep editing the first stop,
+// and Leave the answer the double-tap guard holds back for half a second.
 export function LeaveDialog({ strings, isOpen, onKeep, onLeave }: Props) {
   return (
     <AlertDialog

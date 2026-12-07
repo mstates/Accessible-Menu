@@ -6,7 +6,10 @@ import { Button } from "../src/ui/Button";
 // The one dialog, as its two screens open it: the question before a
 // delete, and the question before leaving a page with changes not saved.
 // A press on the button opens it, as a press does in the product. Keep, or
-// Escape, closes it and puts focus back on the button that asked.
+// Escape, closes it and puts focus back on the button that asked. The
+// dialog stands on its body: the title is a short question, the body names
+// the thing and says what goes with it and what follows, and the
+// confirming button says its action.
 const meta = { title: "AlertDialog" } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -15,7 +18,7 @@ type Question = {
   buttonText: string;
   buttonName?: string;
   title: string;
-  description?: string;
+  description: string;
   keepLabel: string;
   confirmLabel: string;
 };
@@ -57,16 +60,35 @@ export const DeleteQuestion: Story = {
       question={{
         buttonText: "Delete",
         buttonName: "Delete, Dinner",
-        title: "Delete Dinner, with its 4 sections?",
+        title: "Delete menu?",
+        description:
+          "This deletes Dinner and its 4 sections. You cannot get it back.",
         keepLabel: "Keep",
-        confirmLabel: "Delete",
+        confirmLabel: "Delete menu",
+      }}
+    />
+  ),
+};
+
+export const DeletePublishedQuestion: Story = {
+  name: "The delete question for a published menu",
+  render: () => (
+    <Asking
+      question={{
+        buttonText: "Delete",
+        buttonName: "Delete, Dinner",
+        title: "Delete menu?",
+        description:
+          "This deletes Dinner and its 4 sections. Diners stop seeing it right away. You cannot get it back.",
+        keepLabel: "Keep",
+        confirmLabel: "Delete menu",
       }}
     />
   ),
 };
 
 export const LeaveQuestion: Story = {
-  name: "The leave question, with its sentence",
+  name: "The leave question",
   render: () => (
     <Asking
       question={{

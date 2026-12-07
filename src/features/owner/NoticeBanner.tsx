@@ -5,6 +5,7 @@ import type { Copy } from "@/copy";
 import { fill } from "@/copy/fill";
 import { clearedNoticeCookie, readNotice, type NoticeKey } from "@/core/notice";
 import { Banner, type BannerKind } from "@/ui/Banner";
+import { useFlashArrival } from "./useFlashArrival";
 
 type Props = {
   copy: Copy;
@@ -87,6 +88,9 @@ function result(
 // Since the served autofocus leaves focus on the dismiss button, that is
 // the usual case when the owner left by a typed address (D-214). A restore
 // runs no autofocus again: the browser processes it once per document.
+//
+// And for its first two seconds the dismiss button keeps that focus when
+// something other than the owner takes it to main (useFlashArrival, Q-185).
 export function NoticeBanner({
   copy,
   notice,
@@ -101,6 +105,8 @@ export function NoticeBanner({
       typeof document === "undefined" ||
       readNotice(document.cookie, [notice]) === notice,
   );
+
+  useFlashArrival(ref);
 
   useEffect(() => {
     document.cookie = clearedNoticeCookie(path);

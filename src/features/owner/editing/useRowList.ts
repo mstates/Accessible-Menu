@@ -19,7 +19,7 @@ import {
 import {
   addedSentence,
   deletedSentence,
-  deleteQuestion,
+  deleteBody,
   edgeSentence,
   failureSentence,
   movedSentence,
@@ -150,11 +150,11 @@ export type RowListConfig<
   // of a form, a list's options, which go on the press as a dish's sizes
   // do.
   deleteAsksFirst: boolean;
-  // What a row holds, which the question names and the server is told
-  // (D-119). Absent, the question names the row alone.
+  // What a row holds, which the confirmation names and the server is told
+  // (D-119). Absent, the confirmation names the row alone.
   held?: (row: Row) => Held;
-  // One more sentence the confirmation shows under its question for this
-  // row, or null: that a published menu leaves diners at once (D-82).
+  // What follows a delete of this row, a sentence for the confirmation's
+  // body, or null: that diners stop seeing a published menu (D-82).
   describeDelete?: (row: Row) => string | null;
   // The link to the row's own page, one level down.
   link?: { label: string; href: (row: Row) => string };
@@ -186,7 +186,7 @@ function applyChange<Row extends ListRow>(
 }
 
 // The delete the confirmation is asking about: which row, and the name and
-// the numbers its question shows, which stay as they were while it is open.
+// the numbers its body shows, which stay as they were while it is open.
 type Asking = { id: string; name: string; held: Held };
 
 const NAME = "name";
@@ -381,8 +381,8 @@ function useRows<
     });
   }
 
-  // The sentence under the confirmation's question for the row it asks
-  // about, read from the list as it is now.
+  // What follows a delete of the row the confirmation asks about, read
+  // from the list as it is now.
   function askingNote(id: string): string | null {
     const row = shown.find((entry) => entry.id === id);
     return row ? (config.describeDelete?.(row) ?? null) : null;
@@ -616,10 +616,11 @@ function useRows<
     addFieldId,
     newName,
     addProblem: editing.failures[ADD_KEY]?.problem ?? blankAdd,
-    // The question the confirmation asks, or null while it is closed, and
-    // the sentence under it when the row has one.
-    question: asking ? deleteQuestion(words, asking.name, asking.held) : null,
-    questionNote: asking ? askingNote(asking.id) : null,
+    // The confirmation's body, which names the row, what goes with it,
+    // and what follows (D-254), or null while it is closed.
+    questionBody: asking
+      ? deleteBody(words, asking.name, asking.held, askingNote(asking.id))
+      : null,
     asks: config.deleteAsksFirst,
     fieldOf,
     own: ownTexts,

@@ -6,6 +6,13 @@
 // React, no network.
 export const SUMMARY_FROM = 3;
 
+// How long a summary entry's press waits before the address takes the
+// field's id and the browser moves focus there (Q-183). Chosen by ear on
+// December 2 and 5, 2026, with VoiceOver: on the iPhone a move made in the
+// press, or 100 ms after it, was silent, and one made 700 ms after it was
+// heard. It is heard again on each release, and changed only by ear.
+export const SUMMARY_JUMP_WAIT_MS = 700;
+
 export type FocusTarget = "summary" | "field" | null;
 
 export function focusTarget(problems: number, failure: boolean): FocusTarget {

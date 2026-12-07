@@ -306,6 +306,9 @@ export const en = {
       removeUnsaved: "Remove",
       tryAgain: "Try again",
       reload: "Reload",
+      // The last sentence of every delete's confirmation (D-254): a delete
+      // cannot be taken back.
+      deleteFinal: "You cannot get it back.",
       problems: {
         unreachable:
           "We could not reach the server. What you typed is still here. Try again.",
@@ -335,9 +338,11 @@ export const en = {
         one: "{count} menu",
         other: "{count} menus",
       },
-      // Every delete asks first (D-221), and names what goes when the menu
-      // holds any (D-119): its sections, and their dishes when they hold
-      // any. The question is the dialog's name.
+      // Every delete asks first (D-221). The dialog stands on its body
+      // (D-254): the title is a short question that names no row, and the
+      // body names the menu and what goes with it when it holds any
+      // (D-119), its sections, and their dishes when they hold any. The
+      // confirming button says the action.
       sectionCount: {
         one: "{count} section",
         other: "{count} sections",
@@ -346,9 +351,11 @@ export const en = {
         one: "{count} dish",
         other: "{count} dishes",
       },
-      deleteAsk: "Delete {menu}, with its {sections}?",
-      deleteAskBoth: "Delete {menu}, with its {sections} and {dishes}?",
-      deleteAskEmpty: "Delete {menu}?",
+      deleteTitle: "Delete menu?",
+      deleteBodyEmpty: "This deletes {menu}.",
+      deleteBody: "This deletes {menu} and its {sections}.",
+      deleteBodyBoth: "This deletes {menu} and its {sections} and {dishes}.",
+      deleteConfirm: "Delete menu",
       keep: "Keep",
       added: "{menu} added. {count}.",
       movedUp: "{menu} moved up. {position} of {total}.",
@@ -373,10 +380,9 @@ export const en = {
         // told about.
         grew: "It has sections or dishes this page did not show. Press Delete again.",
       },
-      // Under the delete question when the menu is published (D-82,
+      // In the confirmation's body when the menu is published (D-82,
       // migration 12): a deleted published menu is off at once.
-      deletePublished:
-        "It is published. Deleting it takes it away from diners at once.",
+      deletePublished: "Diners stop seeing it right away.",
     },
     // A menu's pages (D-224): Sections first, at the menu's own address,
     // then Publishing. The state words sit inside the Publishing link,
@@ -551,14 +557,16 @@ export const en = {
         one: "{count} section",
         other: "{count} sections",
       },
-      // Every delete asks first (D-221), and names what goes when the
-      // section holds any (D-119). The question is the dialog's name.
+      // Every delete asks first (D-221). The body names the section and
+      // what goes with it when it holds any (D-119, D-254).
       dishCount: {
         one: "{count} dish",
         other: "{count} dishes",
       },
-      deleteAsk: "Delete {section}, with its {dishes}?",
-      deleteAskEmpty: "Delete {section}?",
+      deleteTitle: "Delete section?",
+      deleteBodyEmpty: "This deletes {section}.",
+      deleteBody: "This deletes {section} and its {dishes}.",
+      deleteConfirm: "Delete section",
       keep: "Keep",
       added: "{section} added. {count}.",
       movedUp: "{section} moved up. {position} of {total}.",
@@ -609,10 +617,11 @@ export const en = {
         other: "{count} dishes",
       },
       // Every delete asks first (D-221). A dish holds nothing a delete
-      // counts, so the question is its name alone, and it is the dialog's
-      // name.
+      // counts, so the body names the dish alone (D-254).
       keep: "Keep",
-      deleteAskEmpty: "Delete {dish}?",
+      deleteTitle: "Delete dish?",
+      deleteBodyEmpty: "This deletes {dish}.",
+      deleteConfirm: "Delete dish",
       added: "{dish} added. {count}.",
       movedUp: "{dish} moved up. {position} of {total}.",
       movedDown: "{dish} moved down. {position} of {total}.",
@@ -1116,14 +1125,16 @@ export const en = {
           one: "{count} choice list",
           other: "{count} choice lists",
         },
-        // Every delete asks first (D-221), and names what goes when the
-        // list holds any (D-119). The question is the dialog's name.
+        // Every delete asks first (D-221). The body names the list and
+        // what goes with it when it holds any (D-119, D-254).
         optionCount: {
           one: "{count} option",
           other: "{count} options",
         },
-        deleteAsk: "Delete {list}, with its {options}?",
-        deleteAskEmpty: "Delete {list}?",
+        deleteTitle: "Delete choice list?",
+        deleteBodyEmpty: "This deletes {list}.",
+        deleteBody: "This deletes {list} and its {options}.",
+        deleteConfirm: "Delete choice list",
         keep: "Keep",
         added: "{list} added. {count}.",
         movedUp: "{list} moved up. {position} of {total}.",

@@ -263,11 +263,11 @@ export function RowList<
 
       {list.asks ? (
         <AlertDialog
-          isOpen={list.question !== null}
-          title={list.question ?? ""}
-          description={list.questionNote ?? undefined}
+          isOpen={list.questionBody !== null}
+          title={strings.deleteTitle ?? ""}
+          description={list.questionBody ?? ""}
           keepLabel={strings.keep ?? ""}
-          confirmLabel={strings.remove}
+          confirmLabel={strings.deleteConfirm ?? strings.remove}
           onKeep={list.keep}
           onConfirm={list.confirmDelete}
         />

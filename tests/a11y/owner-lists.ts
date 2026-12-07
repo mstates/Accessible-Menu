@@ -21,6 +21,19 @@ import { expectWrites } from "./write-guard";
 
 const editing = en.owner.editing;
 
+// What a delete's confirmation says under its title (D-254), built here
+// from the copy, never through the page's own builder: the sentence that
+// names the row and what goes with it, what follows for this row when
+// something does, and that a delete cannot be taken back.
+export function deleteBodyOf(
+  names: string,
+  follows: string | null = null,
+): string {
+  return [names, follows, editing.deleteFinal]
+    .filter((sentence) => sentence !== null)
+    .join(" ");
+}
+
 // The row list's items. A page that sits under a page nav (D-222), a
 // menu's Sections page, also holds the nav's list of links, so a list
 // inside a nav is left out.
@@ -260,6 +273,8 @@ type RowWords = {
   deleted: string;
   notDeleted: string;
   keep: string;
+  deleteTitle: string;
+  deleteConfirm: string;
 };
 
 // A text of a row besides its name, by its whole name for one row.
@@ -293,11 +308,12 @@ export type ListUnderTest = {
   // Paths that name no page of this list: one that is not an id, and one
   // that matches nothing.
   notFound?: readonly string[];
-  // Rows to delete, each with its question (D-119, D-221): one that holds
-  // content, when the list has such rows, and one that holds nothing.
+  // Rows to delete, each with its confirmation's body (D-119, D-221,
+  // D-254): one that holds content, when the list has such rows, and one
+  // that holds nothing.
   deletes?: {
-    asking?: () => { name: string; question: string };
-    empty: () => { name: string; question: string };
+    asking?: () => { name: string; body: string };
+    empty: () => { name: string; body: string };
   };
 };
 
@@ -703,16 +719,18 @@ export function listRowChecks(list: ListUnderTest): void {
     // The confirmation and its two answers. Every locator is scoped to the
     // dialog: Playwright still finds the controls behind it by role, since
     // its role engine does not know the page there is inert.
-    const confirmation = (page: Page, question: string) => {
+    // The dialog is named by its title, a short question that names no
+    // row, and described by its body, which names the row (D-254).
+    const confirmation = (page: Page) => {
       const dialog = page.getByRole("alertdialog", {
-        name: question,
+        name: words.deleteTitle,
         exact: true,
       });
       return {
         dialog,
         keep: dialog.getByRole("button", { name: words.keep, exact: true }),
         confirm: dialog.getByRole("button", {
-          name: words.remove,
+          name: words.deleteConfirm,
           exact: true,
         }),
       };
@@ -727,17 +745,21 @@ export function listRowChecks(list: ListUnderTest): void {
           const asking = askingRow();
           const names = await openList(page);
           const rowDelete = rowButton(page, words.remove, asking.name);
-          const { dialog, keep, confirm } = confirmation(page, asking.question);
+          const { dialog, keep, confirm } = confirmation(page);
 
           await rowDelete.focus();
           await page.keyboard.press("Enter");
           await expect(
             dialog,
-            "an alert dialog named by its question",
+            "an alert dialog named by its title",
           ).toHaveCount(1);
           await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
-            asking.question,
+            words.deleteTitle,
           );
+          await expect(
+            dialog,
+            "described by its body, which names the row and what goes with it (D-254)",
+          ).toHaveAccessibleDescription(asking.body);
           await expect(
             keep,
             "focus moves to Keep, after the dialog itself (D-136)",
@@ -817,7 +839,7 @@ export function listRowChecks(list: ListUnderTest): void {
           const index = names.indexOf(asking.name);
           const neighbor = names[index + 1] ?? names[index - 1] ?? "";
           const rowDelete = rowButton(page, words.remove, asking.name);
-          const { dialog, keep, confirm } = confirmation(page, asking.question);
+          const { dialog, keep, confirm } = confirmation(page);
 
           await stopClock(page);
           await rowDelete.focus();
@@ -881,17 +903,20 @@ export function listRowChecks(list: ListUnderTest): void {
         const index = names.indexOf(row.name);
         const neighbor = names[index + 1] ?? names[index - 1] ?? "";
         const rowDelete = rowButton(page, words.remove, row.name);
-        const { dialog, keep, confirm } = confirmation(page, row.question);
+        const { dialog, keep, confirm } = confirmation(page);
 
         await rowDelete.focus();
         await page.keyboard.press("Enter");
+        await expect(dialog, "an alert dialog named by its title").toHaveCount(
+          1,
+        );
+        await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
+          words.deleteTitle,
+        );
         await expect(
           dialog,
-          "an alert dialog named by the row's name alone",
-        ).toHaveCount(1);
-        await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
-          row.question,
-        );
+          "described by its body, which names the row alone (D-254)",
+        ).toHaveAccessibleDescription(row.body);
         await expect(keep, "focus moves to Keep (D-136)").toBeFocused();
         await keep.focus();
         await page.keyboard.press("Enter");

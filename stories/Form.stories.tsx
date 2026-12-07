@@ -98,7 +98,10 @@ function SaveByOnePress({ outcome }: { outcome: "problems" | "failure" }) {
 }
 
 // Press Save: three problems draw the summary, "Check these fields", with
-// a link to each field, and focus goes to its heading.
+// a link to each field, and focus goes to its heading. A press on a link
+// waits, then the address takes the field's id as its fragment and the
+// browser moves focus to the field itself; nothing calls focus, and
+// history gains no entry.
 export const ThreeProblems: Story = {
   name: "Three problems",
   render: () => <SaveByOnePress outcome="problems" />,
