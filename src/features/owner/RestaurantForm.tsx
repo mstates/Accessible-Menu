@@ -3,7 +3,9 @@
 import {
   startTransition,
   useActionState,
+  useCallback,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -39,11 +41,14 @@ import { TextField } from "@/ui/TextField";
 import { useSummaryFocus } from "@/ui/useSummaryFocus";
 import type { RestaurantFormState } from "./actions";
 import { AddressFinder } from "./address/AddressFinder";
+import { LeaveDialog } from "./editing/LeaveDialog";
+import { useUnsaved } from "./editing/useUnsaved";
 import {
   allDayFieldName,
   errorsShown,
   hoursFieldName,
   RANGE_INDEXES,
+  sentValues,
   SHOWN_FIELD,
   timeFieldLabel,
 } from "./form-data";
@@ -67,6 +72,9 @@ type Props = {
   // Whether the address finder shows above the address fields (D-83):
   // only when the server holds a Places key.
   addressFinder: boolean;
+  // The page's h1, where focus goes when the owner stays on the page and
+  // the link that asked is gone (D-258).
+  headingId: string;
 };
 
 const initial: RestaurantFormState = { status: "idle" };
@@ -99,6 +107,7 @@ export function RestaurantForm({
   mode,
   submitLabel,
   addressFinder,
+  headingId,
 }: Props) {
   const [state, formAction, pending] = useActionState(action, initial);
   const strings = copy.owner.restaurants;
@@ -159,12 +168,36 @@ export function RestaurantForm({
   // adds nothing to the history. The button stays held until the new page
   // arrives, so a second press sends nothing.
   const leaving = state.status === "saved";
+
+  // The form asks before a link leaves with unsaved changes, as a dish's
+  // pages do (D-229, D-258), on Details and on Add a restaurant. Its
+  // fields hold their own values, so a refused save keeps what was typed,
+  // and no render knows what is in them: the answer is read from the form
+  // at the press, by the save's own reader, and compared with the reading
+  // taken as the form mounted. So every value the save sends counts,
+  // whatever changed it, a pick in a Select and the finder's fill
+  // included, and a value put back does not. While a save is on its way a
+  // link is held with no question; a save that lands leaves with none.
+  const formRef = useRef<HTMLFormElement>(null);
+  const mounted = useRef<string | null>(null);
+  const unsavedNow = useCallback(() => {
+    const form = formRef.current;
+    if (form === null || mounted.current === null) return false;
+    return sentValues(new FormData(form)) !== mounted.current;
+  }, []);
+  const { asking, keep, leave, departing } = useUnsaved({
+    dirty: unsavedNow,
+    pending: pending || leaving,
+    headingId,
+  });
+
   useEffect(() => {
     if (state.status !== "saved") return;
     const details = restaurantDetailsPath(state.code);
     document.cookie = noticeCookie("details-saved", details);
+    departing();
     window.location.replace(details);
-  }, [state]);
+  }, [state, departing]);
 
   // The browser's zone picks the default on the create form when it is one
   // of ours, or shares offsets with one. New York is the server-rendered
@@ -186,6 +219,15 @@ export function RestaurantForm({
     mode === "create" && browserZone ? matchTimezone(browserZone) : null;
   const timezone =
     chosenTimezone ?? storedTimezone ?? browserMatch ?? DEFAULT_TIMEZONE;
+  // The form as it mounted, read once its fields are on the page. On the
+  // create form the browser's zone arrives in a second render right after
+  // the first, so the reading is taken again then: the zone the form
+  // starts on is never read as a change.
+  useEffect(() => {
+    if (formRef.current) {
+      mounted.current = sentValues(new FormData(formRef.current));
+    }
+  }, [browserMatch]);
 
   const states = US_STATE_CODES.map((code) => ({
     id: code,
@@ -204,6 +246,7 @@ export function RestaurantForm({
   return (
     <Announcer>
       <Form
+        ref={formRef}
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
@@ -393,6 +436,12 @@ export function RestaurantForm({
           </Button>
         </div>
       </Form>
+      <LeaveDialog
+        strings={copy.owner.dish.form.leave}
+        isOpen={asking}
+        onKeep={keep}
+        onLeave={leave}
+      />
     </Announcer>
   );
 }

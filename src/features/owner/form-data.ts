@@ -129,6 +129,16 @@ export function errorsShown(
   );
 }
 
+// Every value a save of the form would send, as one string, so two
+// readings of the form can be compared: the form as it mounted and the
+// form at a link press (D-258). It is the save's own reading, so what
+// counts as a change is what the save would send differently: a second
+// time added and left blank is none, and a field the form does not post,
+// the address finder's search text, never counts.
+export function sentValues(formData: FormData): string {
+  return JSON.stringify(readRestaurantForm(formData));
+}
+
 export function readRestaurantForm(formData: FormData) {
   return {
     name: text(formData, "name"),

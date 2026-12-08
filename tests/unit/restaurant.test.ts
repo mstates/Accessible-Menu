@@ -9,7 +9,9 @@ import {
   allDayFieldName,
   errorsShown,
   fieldErrors,
+  hoursFieldName,
   readRestaurantForm,
+  sentValues,
   timeFieldLabel,
 } from "../../src/features/owner/form-data";
 
@@ -275,6 +277,92 @@ describe("reading the posted form", () => {
     expect(result.data.allergenNote).toBe("We cook with nuts.");
     expect(result.data.website).toBeNull();
     expect(result.data.hours?.sat).toEqual([{ open: "17:00", close: "02:00" }]);
+  });
+});
+
+// What counts as an unsaved change on Details and on Add a restaurant
+// (D-258): the save's own reading of the form, compared as one string.
+describe("the values a save of the form would send (D-258)", () => {
+  // The form as the page loaded it, by the names its fields post.
+  const loaded: Record<string, string | string[]> = {
+    name: "Test Bistro",
+    address: "1 Main Street",
+    city: "Reading",
+    region: "PA",
+    postalCode: "19601",
+    phone: "",
+    website: "",
+    timezone: "America/New_York",
+    [hoursFieldName("wed", 0, "open")]: "11 am",
+    [hoursFieldName("wed", 0, "close")]: "9 pm",
+    allergenNote: "",
+    prepNotes: ["shared-fryer"],
+  };
+  function form(entries: Record<string, string | string[]>): FormData {
+    const data = new FormData();
+    for (const [name, value] of Object.entries(entries)) {
+      for (const item of Array.isArray(value) ? value : [value]) {
+        data.append(name, item);
+      }
+    }
+    return data;
+  }
+  const first = sentValues(form(loaded));
+
+  it("is the same for the same form read twice (the control for every test below)", () => {
+    expect(sentValues(form({ ...loaded }))).toBe(first);
+  });
+
+  it.each([
+    ["the name", { name: "Test Bistro Two" }],
+    ["the street address", { address: "2 Main Street" }],
+    ["the city", { city: "Lancaster" }],
+    ["the State", { region: "NY" }],
+    ["the ZIP code", { postalCode: "19602" }],
+    ["the phone", { phone: "(610) 555-0100" }],
+    ["the website", { website: "example.com" }],
+    ["the Time zone", { timezone: "America/Chicago" }],
+    ["a time", { [hoursFieldName("wed", 0, "open")]: "10 am" }],
+    ["a second time", { [hoursFieldName("wed", 1, "open")]: "10 pm" }],
+    ["a day's first time", { [hoursFieldName("mon", 0, "close")]: "9 pm" }],
+    ["an Open 24 hours box", { [allDayFieldName("mon")]: "on" }],
+    ["the allergen note", { allergenNote: "Ask us about anything." }],
+    [
+      "a preparation note added",
+      { prepNotes: ["shared-fryer", "shared-kitchen"] },
+    ],
+    ["a preparation note taken away", { prepNotes: [] }],
+    ["the icons box", { showIcons: "on" }],
+  ])("differs when %s changes", (_what, change) => {
+    expect(sentValues(form({ ...loaded, ...change }))).not.toBe(first);
+  });
+
+  it("is the same with a second time added and left blank, and with blank times on a closed day", () => {
+    expect(
+      sentValues(
+        form({
+          ...loaded,
+          [hoursFieldName("wed", 1, "open")]: "",
+          [hoursFieldName("wed", 1, "close")]: "  ",
+          [hoursFieldName("mon", 0, "open")]: "",
+          [hoursFieldName("mon", 0, "close")]: "",
+        }),
+      ),
+    ).toBe(first);
+  });
+
+  it("is the same whatever a field the form does not post holds: the address finder's search text, and what the page showed", () => {
+    expect(
+      sentValues(
+        form({ ...loaded, finder: "2 Main", q: "2 Main", shown: "{}" }),
+      ),
+    ).toBe(first);
+  });
+
+  it("is the same again once a changed value is put back", () => {
+    const changed = { ...loaded, name: "Test Bistro Two" };
+    expect(sentValues(form(changed))).not.toBe(first);
+    expect(sentValues(form({ ...changed, name: "Test Bistro" }))).toBe(first);
   });
 });
 

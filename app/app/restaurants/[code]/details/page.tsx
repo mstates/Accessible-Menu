@@ -27,7 +27,9 @@ type Props = {
 
 const strings = en.owner.restaurants;
 
-// The Details heading, where focus goes when the flash is dismissed.
+// The Details heading, where focus goes when the flash is dismissed, and
+// when the owner stays on the page after the leave question and the link
+// that asked is gone (D-258).
 const DETAILS_HEADING_ID = "details-heading";
 
 // The outcome of a redirect lands in the title, which a full load and Next's
@@ -133,6 +135,7 @@ export default async function RestaurantDetailsPage({
           mode="details"
           addressFinder={placesConfigured()}
           submitLabel={strings.details.submit}
+          headingId={DETAILS_HEADING_ID}
         />
       </div>
     </PageFrame>

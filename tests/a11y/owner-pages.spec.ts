@@ -30,6 +30,7 @@ import {
   tabTo,
   type PageCheckOptions,
 } from "./checks";
+import { FIRST_FOCUS_WAIT_MS } from "../../src/ui/alert-dialog-guard";
 import { expectLabelShape } from "./label-shape";
 import {
   bannerMarks,
@@ -543,6 +544,64 @@ test("the icons box sits under Allergens with its hint, follows the restaurant's
     page.getByRole("checkbox", { name: strings.fields.showIcons, exact: true }),
   ).toHaveCount(0);
 });
+
+// D-258: Details asks before it leaves, as a dish's pages do (D-229). A
+// link in the restaurant's nav pressed with a changed name opens the one
+// dialog, named by the leave question and described by its note, with
+// focus on Keep editing after the wait (D-136); Keep editing returns focus
+// to the link with the typed name kept. Nothing is sent. The page is read
+// once its script has woken: what counts as a change is compared with the
+// form as it mounted. The whole rule, every kind of value and a save that
+// lands, is tests/local's details-leave.spec.ts.
+test(
+  "on Details a nav link pressed with a changed name asks first in a dialog named by its question, focus on Keep editing, with nothing for axe; Keep editing returns focus to the link with the typed name kept (D-258)",
+  { tag: "@dialog" },
+  async ({ page }) => {
+    await page.clock.install();
+    await open(page, details);
+    await page.waitForLoadState("networkidle");
+    await stopClock(page);
+    const leave = en.owner.dish.form.leave;
+    const typed = "Typed and not saved";
+    const name = page.getByRole("textbox", {
+      name: strings.fields.name,
+      exact: true,
+    });
+    await name.fill(typed);
+    const link = page.locator(`a[href="${restaurantMenusPath(code)}"]`).first();
+    await link.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("alertdialog", {
+      name: leave.question,
+      exact: true,
+    });
+    await expect(dialog, "an alert dialog named by its question").toHaveCount(
+      1,
+    );
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
+      leave.question,
+    );
+    await expect(dialog).toHaveAccessibleDescription(leave.note);
+    expect(new URL(page.url()).pathname, "nothing moved").toBe(details);
+    const keep = dialog.getByRole("button", {
+      name: leave.keep,
+      exact: true,
+    });
+    await page.clock.runFor(FIRST_FOCUS_WAIT_MS);
+    await expect(keep, "focus moves to Keep editing (D-136)").toBeFocused();
+    await expectNoMissingIds(page);
+    // Axe runs on timers, so the clock runs again for its reading of the
+    // open dialog.
+    await page.clock.resume();
+    await expectNoAxeViolations(page);
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toHaveCount(0);
+    await expect(link, "Keep editing returns focus to the link").toBeFocused();
+    await expect(name, "the typed name is kept").toHaveValue(typed);
+    expect(new URL(page.url()).pathname).toBe(details);
+  },
+);
 
 // D-211, Q-141: a Details save that lands loads the page again, and the
 // success banner arrives with it at the top of the body content, the

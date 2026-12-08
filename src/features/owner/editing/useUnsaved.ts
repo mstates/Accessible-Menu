@@ -30,11 +30,20 @@ type Asking = {
 };
 
 type Props = {
-  dirty: boolean;
+  // Whether the page holds unsaved changes: a value a render knows, as a
+  // dish's pages have it, or a reader asked at the moment of a link press
+  // and of an unload, for a form whose fields hold their own values, so
+  // that no render knows what is typed in them (Details, D-258).
+  dirty: boolean | (() => boolean);
   pending: boolean;
   // The page's h1, where focus goes on Keep when the link is gone.
   headingId: string;
 };
+
+// The answer now, from the value or from the reader.
+function holds(dirty: boolean | (() => boolean)): boolean {
+  return typeof dirty === "function" ? dirty() : dirty;
+}
 
 export function useUnsaved({ dirty, pending, headingId }: Props) {
   const router = useRouter();
@@ -52,7 +61,7 @@ export function useUnsaved({ dirty, pending, headingId }: Props) {
     const state = live.current;
     if (state.leaving) return "go";
     if (state.pending) return "hold";
-    if (!state.dirty) return "go";
+    if (!holds(state.dirty)) return "go";
     setAsking({ href, from });
     return "hold";
   }, []);
@@ -66,7 +75,7 @@ export function useUnsaved({ dirty, pending, headingId }: Props) {
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       const state = live.current;
-      if (!state.leaving && (state.dirty || state.pending)) {
+      if (!state.leaving && (state.pending || holds(state.dirty))) {
         event.preventDefault();
       }
     };
@@ -98,10 +107,11 @@ export function useUnsaved({ dirty, pending, headingId }: Props) {
   }
 
   // A save landed and the page is about to load again as a new document:
-  // nothing warns on the way out.
-  function departing() {
+  // nothing warns on the way out. The same function on every render, so
+  // an effect may call it.
+  const departing = useCallback(() => {
     live.current.leaving = true;
-  }
+  }, []);
 
   return { asking: asking !== null, keep, leave, departing };
 }
