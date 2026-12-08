@@ -96,7 +96,7 @@ describe("the confirmation's body (D-254)", () => {
     const answers = {
       isOpen: true,
       title: "Delete menu?",
-      keepLabel: "Keep",
+      keepLabel: "Cancel",
       confirmLabel: "Delete menu",
       onKeep: () => {},
       onConfirm: () => {},

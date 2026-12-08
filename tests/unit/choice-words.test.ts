@@ -76,7 +76,7 @@ describe("the rows on a dish's or a section's page", () => {
     );
   });
 
-  it("ask before every delete, the body naming the list and its options when there are some (D-221, D-254)", () => {
+  it("ask before every delete, the body naming the list and its options when there are some, the safe answer Cancel (D-221, D-254, D-257)", () => {
     expect(
       deleteBody(
         dishWords,
@@ -85,15 +85,16 @@ describe("the rows on a dish's or a section's page", () => {
         null,
       ),
     ).toBe(
-      "This deletes Choose one side and its 3 options. You cannot get it back.",
+      "If you delete Choose one side, you also delete its 3 options. You cannot get it back.",
     );
     expect(deleteBody(dishWords, "Add on", HOLDS_NOTHING, null)).toBe(
-      "This deletes Add on. You cannot get it back.",
+      "If you delete Add on, you cannot get it back.",
     );
     expect(dishWords.strings.deleteTitle).toBe("Delete choice list?");
     expect(dishWords.strings.deleteConfirm).toBe("Delete choice list");
     expect(sectionWords.strings.deleteTitle).toBe("Delete choice list?");
-    expect(dishWords.strings.keep).toBe("Keep");
+    expect(dishWords.strings.deleteCancel).toBe("Cancel");
+    expect(sectionWords.strings.deleteCancel).toBe("Cancel");
   });
 
   it("have a lead for each home, a hint under the add field, and no field in a row", () => {

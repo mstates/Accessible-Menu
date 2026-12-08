@@ -13,31 +13,39 @@ type Props = {
   title: string;
   // The body, which is the dialog's description, and what the dialog
   // stands on (D-254): it names the thing, says what goes with it and what
-  // follows, and makes sense with no title before it. "This deletes Lunch
-  // and its 4 sections. You cannot get it back." Always there.
+  // follows, and makes sense with no title before it. "If you delete
+  // Lunch, you also delete its 4 sections. You cannot get it back." Always
+  // there.
   description: string;
+  // The safe answer's words: Cancel on a delete question (D-257), Keep
+  // editing on the leave question.
   keepLabel: string;
   confirmLabel: string;
-  // Keep, or Escape. Nothing is sent.
+  // The safe answer, or Escape. Nothing is sent.
   onKeep: () => void;
   onConfirm: () => void;
 };
 
-// The one dialog (D-119, D-221): the question before a row's delete, with
-// two answers. Semantics, the focus trap, Escape, and the inert
-// page behind it come from React Aria. The title is the dialog's heading
-// and its name, and the body its description. The dialog takes focus first,
-// and a tenth of a second later focus moves to Keep (D-136): Enter, or a key
-// held a moment too long, does nothing on the dialog and keeps on Keep. A
-// press outside does nothing, there is no close button, and nothing moves
-// or fades: a dialog that asks about a delete should be plain.
+// The one dialog (D-119, D-221): the question before a row's delete, and
+// before a page with unsaved changes is left, with two answers. Semantics,
+// the focus trap, Escape, and the inert page behind it come from React
+// Aria. The title is the dialog's heading and its name, and the body its
+// description. The dialog takes focus first, and a tenth of a second later
+// focus moves to the safe answer (D-136): Enter, or a key held a moment
+// too long, does nothing on the dialog and on the safe answer changes
+// nothing. A press outside does nothing, there is no close button, and
+// nothing moves or fades: a dialog that asks about a delete should be
+// plain.
 //
 // The dialog stands on its body (Michael, December 7, 2026, D-254). With
-// focus on Keep, VoiceOver on the iPhone says the button and the dialog's
-// description and not its name, and on the Mac in Safari the button, then
-// the name and the description, so the body is what every reader hears. It
-// is required, and the confirming button says its action in its own words,
-// "Delete menu", never a bare yes.
+// focus on the safe answer, VoiceOver on the iPhone says the button and
+// the dialog's description and not its name, and on the Mac in Safari the
+// button, then the name and the description, so the body is what every
+// reader hears, right after the button's word. So a delete question's
+// safe answer says Cancel and its body opens with the condition (D-257):
+// "Cancel, If you delete Lunch" cannot be heard as an order to delete. The
+// body is required, and the confirming button says its action in its own
+// words, "Delete menu", never a bare yes.
 //
 // The page that opens it decides what happens next, and it closes the
 // dialog before it does anything else: while the dialog is open the page
@@ -99,7 +107,7 @@ type AnswersProps = Pick<
 // The two answers. They are mounted only while the dialog is open, so the
 // moment they mount is the moment it opened. Two things start then. The
 // first focus: React Aria focuses the dialog itself, and after the wait focus
-// moves once to Keep, the safe answer, unless the owner has already moved
+// moves once to the safe answer, unless the owner has already moved
 // inside the dialog (useFirstFocus, D-136). And the double-tap guard starts
 // counting: for about half a second the confirming button takes no press
 // from a mouse, a finger, or a pen, and looks and sounds as it always does.

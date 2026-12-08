@@ -52,11 +52,11 @@ export type ListStrings = {
     // A delete would have taken more than the owner was told about.
     grew?: string;
   };
-  // For a list whose Delete asks first (D-221): the safe answer, the
-  // confirmation's title, the answer that deletes, the body's first
-  // sentence by the row's name alone, and the ones that name what goes
-  // with a row that holds content (D-119, D-254).
-  keep?: string;
+  // For a list whose Delete asks first (D-221): the safe answer, Cancel
+  // (D-257), the confirmation's title, the answer that deletes, the whole
+  // body for a row that holds nothing, and the first sentence for a row
+  // that holds content, which names what goes with it (D-119, D-254).
+  deleteCancel?: string;
   deleteTitle?: string;
   deleteConfirm?: string;
   deleteBodyEmpty?: string;
@@ -183,37 +183,57 @@ export function notSavedSentence(
   return named(words, words.fields[field]?.notSaved ?? "", name);
 }
 
-// What a delete's confirmation says under its title (D-119, D-221, D-254).
-// The dialog stands on this: a screen reader on a phone says it with the
-// button focus lands on and may not say the title, so it stands alone. It
-// names the row and what goes with it, "This deletes Kids.", "This deletes
-// Lunch and its 4 sections.", "This deletes Lunch and its 4 sections and 12
-// dishes.", "This deletes Starters and its 3 dishes.", "This deletes Choose
-// one side and its 3 options." (D-166), dishes named only when there are
-// some; then what follows for this row, when the list has a sentence for
-// it, that diners stop seeing a published menu; then that a delete cannot
-// be taken back.
+// What follows a delete of a row, when the list has something to say: that
+// diners stop seeing a published menu. In two forms: a sentence of its
+// own, after the one that names what the row holds, and the opening
+// clause's own end, for a row that holds nothing, with the list's
+// placeholder for the row's name.
+export type DeleteFollows = { sentence: string; opening: string };
+
+// What a delete's confirmation says under its title (D-119, D-221, D-254,
+// D-257). The dialog stands on this: a screen reader on a phone says it
+// with the button focus lands on and may not say the title, so it stands
+// alone. It opens with the condition, "If you delete Kids," and the first
+// thing there is to say ends that clause; anything after is a sentence of
+// its own; and that a delete cannot be taken back comes last, or is the
+// clause's own end when there is nothing else. "If you delete Kids, you
+// cannot get it back." "If you delete Lunch, you also delete its 4
+// sections. You cannot get it back." "If you delete Lunch, you also delete
+// its 4 sections and 12 dishes. Diners stop seeing it right away. You
+// cannot get it back." "If you delete Kids, diners stop seeing it right
+// away. You cannot get it back." Dishes are named only when there are
+// some, and a choice list's options the same way (D-166). The row's name
+// always sits before the comma, never at a sentence's end, so a name that
+// ends in its own mark, "Back!", never meets a period.
 export function deleteBody(
   words: ListWords,
   name: string,
   held: Held,
-  follows: string | null,
+  follows: DeleteFollows | null,
 ): string {
-  return [deletes(words, name, held), follows, words.editing.deleteFinal]
+  const { strings, editing } = words;
+  // A list with no sentence for what a row holds names the row alone, so
+  // the body always names it.
+  const alone =
+    held.sections + held.dishes + held.options === 0 ||
+    strings.deleteBody === undefined;
+  if (alone && follows === null) {
+    return named(words, strings.deleteBodyEmpty ?? "", name);
+  }
+  if (alone && follows !== null) {
+    return `${named(words, follows.opening, name)} ${editing.deleteFinal}`;
+  }
+  return [
+    alsoDeletes(words, name, held),
+    follows?.sentence ?? null,
+    editing.deleteFinal,
+  ]
     .filter((sentence) => sentence !== null && sentence !== "")
     .join(" ");
 }
 
-function deletes(words: ListWords, name: string, held: Held): string {
+function alsoDeletes(words: ListWords, name: string, held: Held): string {
   const { strings } = words;
-  // A list with no sentence for what a row holds names the row alone, so
-  // the body always names it.
-  if (
-    held.sections + held.dishes + held.options === 0 ||
-    strings.deleteBody === undefined
-  ) {
-    return named(words, strings.deleteBodyEmpty ?? "", name);
-  }
   const dishes = strings.dishCount
     ? counted(strings.dishCount, held.dishes)
     : "";
@@ -226,7 +246,7 @@ function deletes(words: ListWords, name: string, held: Held): string {
   if (held.sections > 0 && held.dishes > 0 && strings.deleteBodyBoth) {
     return named(words, strings.deleteBodyBoth, name, { sections, dishes });
   }
-  return named(words, strings.deleteBody, name, {
+  return named(words, strings.deleteBody ?? "", name, {
     sections,
     dishes,
     options,

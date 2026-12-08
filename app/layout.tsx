@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { en } from "@/copy";
 import { FocusReset } from "@/core/a11y/focus-reset";
+import { FragmentLinks } from "@/core/a11y/fragment-links";
 import { KeepRouteAnnouncer } from "@/core/a11y/keep-route-announcer";
 import "./globals.css";
 
@@ -20,6 +21,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-background text-foreground">
         <FocusReset />
+        <FragmentLinks />
         <KeepRouteAnnouncer />
         <a
           href="#main"

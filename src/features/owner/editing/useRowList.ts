@@ -26,6 +26,7 @@ import {
   notDone,
   problemText,
   removedSentence,
+  type DeleteFollows,
   type ListProblem,
   type ListWords,
 } from "./list-words";
@@ -153,9 +154,10 @@ export type RowListConfig<
   // What a row holds, which the confirmation names and the server is told
   // (D-119). Absent, the confirmation names the row alone.
   held?: (row: Row) => Held;
-  // What follows a delete of this row, a sentence for the confirmation's
-  // body, or null: that diners stop seeing a published menu (D-82).
-  describeDelete?: (row: Row) => string | null;
+  // What follows a delete of this row, in the two forms the
+  // confirmation's body takes it, or null: that diners stop seeing a
+  // published menu (D-82, D-257).
+  describeDelete?: (row: Row) => DeleteFollows | null;
   // The link to the row's own page, one level down.
   link?: { label: string; href: (row: Row) => string };
   own?: OwnTexts<OwnField>;
@@ -383,7 +385,7 @@ function useRows<
 
   // What follows a delete of the row the confirmation asks about, read
   // from the list as it is now.
-  function askingNote(id: string): string | null {
+  function askingNote(id: string): DeleteFollows | null {
     const row = shown.find((entry) => entry.id === id);
     return row ? (config.describeDelete?.(row) ?? null) : null;
   }
@@ -419,8 +421,8 @@ function useRows<
     target?.focus();
   }
 
-  // Keep, or Escape: nothing is sent, and focus is back on the Delete
-  // button that asked.
+  // The safe answer, Cancel, or Escape: nothing is sent, and focus is back
+  // on the Delete button that asked.
   function keep() {
     if (asking) leaveAsking(buttonId(asking.id, "delete"));
   }

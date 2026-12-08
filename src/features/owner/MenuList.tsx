@@ -78,8 +78,15 @@ function MenuRows({
       options: 0,
     }),
     // A published menu leaves diners the moment it is deleted (D-82,
-    // migration 12), which the confirmation's body says.
-    describeDelete: (menu) => (menu.published ? strings.deletePublished : null),
+    // migration 12), which the confirmation's body says, as a sentence of
+    // its own or as the end of its opening clause (D-257).
+    describeDelete: (menu) =>
+      menu.published
+        ? {
+            sentence: strings.deletePublished,
+            opening: strings.deletePublishedEmpty,
+          }
+        : null,
     link: {
       label: strings.editSections,
       href: (menu) => restaurantMenuPath(code, menu.id),

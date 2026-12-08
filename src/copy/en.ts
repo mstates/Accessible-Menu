@@ -306,8 +306,10 @@ export const en = {
       removeUnsaved: "Remove",
       tryAgain: "Try again",
       reload: "Reload",
-      // The last sentence of every delete's confirmation (D-254): a delete
-      // cannot be taken back.
+      // The last sentence of a delete's confirmation (D-254): a delete
+      // cannot be taken back. A body that says nothing else ends its one
+      // sentence with the same words, "If you delete Kids, you cannot get
+      // it back." (D-257).
       deleteFinal: "You cannot get it back.",
       problems: {
         unreachable:
@@ -342,7 +344,13 @@ export const en = {
       // (D-254): the title is a short question that names no row, and the
       // body names the menu and what goes with it when it holds any
       // (D-119), its sections, and their dishes when they hold any. The
-      // confirming button says the action.
+      // body opens with the condition, in the active voice, and the safe
+      // button says Cancel (Michael, December 7, 2026, D-257): on the
+      // iPhone the button is read just before the body, and "Keep" before
+      // "This deletes" could be heard as keep deleting. The name sits
+      // before a comma, never at a sentence's end, so a name that ends in
+      // its own mark never doubles it. The confirming button says the
+      // action.
       sectionCount: {
         one: "{count} section",
         other: "{count} sections",
@@ -352,11 +360,12 @@ export const en = {
         other: "{count} dishes",
       },
       deleteTitle: "Delete menu?",
-      deleteBodyEmpty: "This deletes {menu}.",
-      deleteBody: "This deletes {menu} and its {sections}.",
-      deleteBodyBoth: "This deletes {menu} and its {sections} and {dishes}.",
+      deleteBodyEmpty: "If you delete {menu}, you cannot get it back.",
+      deleteBody: "If you delete {menu}, you also delete its {sections}.",
+      deleteBodyBoth:
+        "If you delete {menu}, you also delete its {sections} and {dishes}.",
       deleteConfirm: "Delete menu",
-      keep: "Keep",
+      deleteCancel: "Cancel",
       added: "{menu} added. {count}.",
       movedUp: "{menu} moved up. {position} of {total}.",
       movedDown: "{menu} moved down. {position} of {total}.",
@@ -381,8 +390,12 @@ export const en = {
         grew: "It has sections or dishes this page did not show. Press Delete again.",
       },
       // In the confirmation's body when the menu is published (D-82,
-      // migration 12): a deleted published menu is off at once.
+      // migration 12): a deleted published menu is off at once. A sentence
+      // of its own after what the menu holds, and the opening clause's own
+      // end when the menu holds nothing (D-257).
       deletePublished: "Diners stop seeing it right away.",
+      deletePublishedEmpty:
+        "If you delete {menu}, diners stop seeing it right away.",
     },
     // A menu's pages (D-224): Sections first, at the menu's own address,
     // then Publishing. The state words sit inside the Publishing link,
@@ -558,16 +571,17 @@ export const en = {
         other: "{count} sections",
       },
       // Every delete asks first (D-221). The body names the section and
-      // what goes with it when it holds any (D-119, D-254).
+      // what goes with it when it holds any (D-119, D-254), in the words
+      // the menus' question has (D-257).
       dishCount: {
         one: "{count} dish",
         other: "{count} dishes",
       },
       deleteTitle: "Delete section?",
-      deleteBodyEmpty: "This deletes {section}.",
-      deleteBody: "This deletes {section} and its {dishes}.",
+      deleteBodyEmpty: "If you delete {section}, you cannot get it back.",
+      deleteBody: "If you delete {section}, you also delete its {dishes}.",
       deleteConfirm: "Delete section",
-      keep: "Keep",
+      deleteCancel: "Cancel",
       added: "{section} added. {count}.",
       movedUp: "{section} moved up. {position} of {total}.",
       movedDown: "{section} moved down. {position} of {total}.",
@@ -617,10 +631,10 @@ export const en = {
         other: "{count} dishes",
       },
       // Every delete asks first (D-221). A dish holds nothing a delete
-      // counts, so the body names the dish alone (D-254).
-      keep: "Keep",
+      // counts, so the body names the dish alone (D-254, D-257).
+      deleteCancel: "Cancel",
       deleteTitle: "Delete dish?",
-      deleteBodyEmpty: "This deletes {dish}.",
+      deleteBodyEmpty: "If you delete {dish}, you cannot get it back.",
       deleteConfirm: "Delete dish",
       added: "{dish} added. {count}.",
       movedUp: "{dish} moved up. {position} of {total}.",
@@ -1126,16 +1140,17 @@ export const en = {
           other: "{count} choice lists",
         },
         // Every delete asks first (D-221). The body names the list and
-        // what goes with it when it holds any (D-119, D-254).
+        // what goes with it when it holds any (D-119, D-254), in the words
+        // the menus' question has (D-257).
         optionCount: {
           one: "{count} option",
           other: "{count} options",
         },
         deleteTitle: "Delete choice list?",
-        deleteBodyEmpty: "This deletes {list}.",
-        deleteBody: "This deletes {list} and its {options}.",
+        deleteBodyEmpty: "If you delete {list}, you cannot get it back.",
+        deleteBody: "If you delete {list}, you also delete its {options}.",
         deleteConfirm: "Delete choice list",
-        keep: "Keep",
+        deleteCancel: "Cancel",
         added: "{list} added. {count}.",
         movedUp: "{list} moved up. {position} of {total}.",
         movedDown: "{list} moved down. {position} of {total}.",

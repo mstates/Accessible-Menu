@@ -19,7 +19,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture, ownerStatePath } from "../a11y/owner-env";
-import { deleteBodyOf, hearLog, heard } from "../a11y/owner-lists";
+import { hearLog, heard } from "../a11y/owner-lists";
 import { expectNamedByOneLabel } from "./chrome-name";
 import { saveAndLand } from "./save";
 
@@ -76,7 +76,7 @@ function tryAgainButton(page: Page) {
 
 // A dish's Delete asks first (D-221). The dialog's confirming button takes
 // no pointer press for half a second after it opens (D-119), so it is
-// pressed by key: Tab from Keep, once focus has reached it (D-136), then
+// pressed by key: Tab from Cancel, once focus has reached it (D-136), then
 // Enter.
 async function confirmDishDelete(page: Page, dish: string): Promise<void> {
   const dishes = en.owner.dishes;
@@ -86,10 +86,10 @@ async function confirmDishDelete(page: Page, dish: string): Promise<void> {
   });
   await expect(dialog).toHaveCount(1);
   await expect(dialog).toHaveAccessibleDescription(
-    deleteBodyOf(fill(dishes.deleteBodyEmpty, { dish })),
+    fill(dishes.deleteBodyEmpty, { dish }),
   );
   await expect(
-    dialog.getByRole("button", { name: dishes.keep, exact: true }),
+    dialog.getByRole("button", { name: dishes.deleteCancel, exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(

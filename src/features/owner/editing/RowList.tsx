@@ -266,7 +266,7 @@ export function RowList<
           isOpen={list.questionBody !== null}
           title={strings.deleteTitle ?? ""}
           description={list.questionBody ?? ""}
-          keepLabel={strings.keep ?? ""}
+          keepLabel={strings.deleteCancel ?? ""}
           confirmLabel={strings.deleteConfirm ?? strings.remove}
           onKeep={list.keep}
           onConfirm={list.confirmDelete}

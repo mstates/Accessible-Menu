@@ -116,9 +116,7 @@ listRowChecks({
       const { market } = ownerFixture().dishes;
       return {
         name: market.name,
-        body: deleteBodyOf(
-          fill(strings.deleteBodyEmpty, { dish: market.name }),
-        ),
+        body: fill(strings.deleteBodyEmpty, { dish: market.name }),
       };
     },
   },
@@ -455,9 +453,9 @@ test("a section's choice list reads as a row with its link and buttons named by 
 
 // D-119, D-166, D-221, D-254: every delete asks first, and a list with
 // options names them in the dialog's body, its description. The title is
-// the dialog's name; focus goes to Keep; Keep sends nothing.
+// the dialog's name; focus goes to Cancel; Cancel sends nothing.
 test(
-  "Delete on a choice list with options asks first, with focus on Keep, and Keep sends nothing",
+  "Delete on a choice list with options asks first, with focus on Cancel, and Cancel sends nothing",
   { tag: "@dialog" },
   async ({ page }) => {
     const { lists } = ownerFixture();
@@ -480,7 +478,7 @@ test(
       exact: true,
     });
     const keep = dialog.getByRole("button", {
-      name: choices.lists.keep,
+      name: choices.lists.deleteCancel,
       exact: true,
     });
     await rowDelete.focus();
@@ -500,13 +498,13 @@ test(
       }),
       "the confirming button says its action",
     ).toHaveCount(1);
-    await expect(keep, "focus moves to Keep (D-136)").toBeFocused();
+    await expect(keep, "focus moves to Cancel (D-136)").toBeFocused();
     await expectNoMissingIds(page);
     await expectNoAxeViolations(page);
     await keep.focus();
     await page.keyboard.press("Enter");
     await expect(dialog).toHaveCount(0);
-    await expect(rowDelete, "Keep returns focus to Delete").toBeFocused();
+    await expect(rowDelete, "Cancel returns focus to Delete").toBeFocused();
     await expect(choiceRows(page), "nothing was deleted").toHaveCount(1);
     await expect(log(page), "and nothing was said").toHaveText("");
     await expect(savedStatus(page)).toHaveText(editing.saved);
@@ -528,7 +526,7 @@ test(
     const rowDelete = listButton(page, choices.lists.remove, lead);
     const dialog = page.getByRole("alertdialog");
     const keep = dialog.getByRole("button", {
-      name: choices.lists.keep,
+      name: choices.lists.deleteCancel,
       exact: true,
     });
     const confirm = dialog.getByRole("button", {

@@ -359,17 +359,18 @@ for (const list of lists) {
 
 // Two: Delete on a menu with sections opens the question; the dialog takes
 // focus first, so its name, the title, is read, and a tenth of a second
-// later focus moves once to Keep (D-136). Order and count only. Escape goes
+// later focus moves once to Cancel (D-136). Order and count only. Escape goes
 // back to the row's Delete. VoiceOver reads the dialog as the focus target,
-// its name and its description, then Keep in a phrase of its own that names
+// its name and its description, then Cancel in a phrase of its own that names
 // the dialog again, as the container just entered. So the dialog's own
-// reading is the phrase holding the title and not Keep, once; a second
+// reading is the phrase holding the title and not Cancel, once; a second
 // such phrase would be the dialog focused twice. The dialog stands on its
 // body (D-254), so the sentence that names the menu and what goes with it
-// is heard too, in whichever phrase holds it. The words changed on
-// December 7, 2026, and this reading has not been run since: the logs in
-// hear-logs are of the words before.
-test("reading 2 on Menus: Delete on a menu with sections reads the title as the dialog's name, then Keep, the title once, the body's first sentence heard, and Escape returns to the row's Delete (D-136, D-254)", async ({
+// is heard too, in whichever phrase holds it. The words changed twice on
+// December 7, 2026 (D-254, then D-257: Cancel for Keep, and a body that
+// opens "If you delete"), and this reading has not been run since: the
+// logs in hear-logs are of the words before.
+test("reading 2 on Menus: Delete on a menu with sections reads the title as the dialog's name, then Cancel, the title once, the body's first sentence heard, and Escape returns to the row's Delete (D-136, D-254, D-257)", async ({
   page,
   voiceOver,
   hear,
@@ -396,7 +397,7 @@ test("reading 2 on Menus: Delete on a menu with sections reads the title as the 
   });
   hear.note(
     "expected",
-    `${question} / ${names} / ${strings.keep} / ${rowDelete}`,
+    `${question} / ${names} / ${strings.deleteCancel} / ${rowDelete}`,
   );
 
   await arrive(page, restaurantMenusPath(code), voiceOver);
@@ -416,12 +417,12 @@ test("reading 2 on Menus: Delete on a menu with sections reads the title as the 
     2_000,
   );
   const asked = opened.flatMap((phrase, index) =>
-    has(phrase, question) && !has(phrase, strings.keep) ? [index] : [],
+    has(phrase, question) && !has(phrase, strings.deleteCancel) ? [index] : [],
   );
-  const kept = opened.findIndex((phrase) => has(phrase, strings.keep));
+  const kept = opened.findIndex((phrase) => has(phrase, strings.deleteCancel));
   expect(asked, "the dialog is read on its own, once").toHaveLength(1);
-  expect(kept, "Keep is read").toBeGreaterThan(-1);
-  expect(asked[0], "the dialog comes before Keep").toBeLessThan(kept);
+  expect(kept, "Cancel is read").toBeGreaterThan(-1);
+  expect(asked[0], "the dialog comes before Cancel").toBeLessThan(kept);
   expect(
     opened.some((phrase) => has(phrase, names)),
     "the body's first sentence, which names the menu, is heard",

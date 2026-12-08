@@ -20,7 +20,7 @@ import { restaurantName } from "../a11y/pages";
 // link reaching the list page with the whole title; the lead changed by
 // typing and by a suggestion chosen, read back after a reload; Move up and
 // Move down landing and reading back in order; Delete asking first on
-// every list (D-221), by its name alone or with its options, Keep sending
+// every list (D-221), by its name alone or with its options, Cancel sending
 // nothing, Delete landing; a taken lead refused unsent; and a lead changed
 // in a second tab refusing this tab's (D-237). The gate cannot land a save,
 // so this runs here. Each check leaves the stand-in as it found it, so the
@@ -89,10 +89,13 @@ function listLink(page: Page, list: string) {
 
 // The dialog's confirming button takes no pointer press for half a second
 // after it opens (D-119), so the confirmation is pressed by key: Tab from
-// Keep, once focus has reached it (D-136), then Enter.
+// Cancel, once focus has reached it (D-136), then Enter.
 async function confirmByKey(page: Page, dialog: ReturnType<Page["locator"]>) {
   await expect(
-    dialog.getByRole("button", { name: strings.lists.keep, exact: true }),
+    dialog.getByRole("button", {
+      name: strings.lists.deleteCancel,
+      exact: true,
+    }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
@@ -208,7 +211,7 @@ test("a list added by lead on the section's page and on a dish's page is said on
   await deleteThroughDialog(
     page,
     "Add on",
-    deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
+    fill(strings.lists.deleteBodyEmpty, { list: "Add on" }),
   );
   await expect
     .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -252,7 +255,7 @@ test("a list added by lead on the section's page and on a dish's page is said on
 
   // As it was: the list, holding an option now, deleted through the dialog
   // that names the option (D-119), confirmed by key once focus has reached
-  // Keep (D-136). The page is opened afresh so its count is the server's.
+  // Cancel (D-136). The page is opened afresh so its count is the server's.
   await addOptionElsewhere(onDish?.id ?? "", "Aioli");
   await openPath(
     page,
@@ -353,7 +356,7 @@ test("the lead changes by typing and by a suggestion chosen, each saying Saved. 
   await deleteThroughDialog(
     page,
     "Add on",
-    deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
+    fill(strings.lists.deleteBodyEmpty, { list: "Add on" }),
   );
   await expect
     .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -435,7 +438,7 @@ test("Move up and Move down land and read back in order after a reload", async (
     await deleteThroughDialog(
       page,
       "Add on",
-      deleteBodyOf(fill(strings.lists.deleteBodyEmpty, { list: "Add on" })),
+      fill(strings.lists.deleteBodyEmpty, { list: "Add on" }),
     );
     await expect
       .poll(() => said(page, fill(strings.lists.deleted, { list: "Add on" })))
@@ -449,7 +452,7 @@ test("Move up and Move down land and read back in order after a reload", async (
   }
 });
 
-test("Delete on a list with options asks, naming them, Keep sends nothing, and Delete lands with its sentence, the option staying with its list", async ({
+test("Delete on a list with options asks, naming them, Cancel sends nothing, and Delete lands with its sentence, the option staying with its list", async ({
   page,
 }) => {
   // The list is made here, on the section with none, so the fixture's own
@@ -490,10 +493,10 @@ test("Delete on a list with options asks, naming them, Keep sends nothing, and D
     ),
   );
   await dialog
-    .getByRole("button", { name: strings.lists.keep, exact: true })
+    .getByRole("button", { name: strings.lists.deleteCancel, exact: true })
     .click();
   await expect(dialog).toHaveCount(0);
-  expect(await writesSoFar(), "Keep sent nothing").toBe(before);
+  expect(await writesSoFar(), "Cancel sent nothing").toBe(before);
   expect(await leads(page)).toEqual([lead]);
 
   await listButton(page, strings.lists.remove, lead).click();

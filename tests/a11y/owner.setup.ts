@@ -82,7 +82,14 @@ setup(
       password: env.password,
     });
     if (signIn.error) {
-      throw new Error(`sign-in failed: ${signIn.error.message}`);
+      // The error's status and name beside its message, each read by
+      // name, so a red setup says whether the answer was a refusal, a rate
+      // limit, or no answer at all. The error object, the session, and
+      // every token and secret stay unprinted.
+      const { status, name, message } = signIn.error;
+      throw new Error(
+        `sign-in failed: ${message} (status ${status ?? "none"}, name ${name || "none"})`,
+      );
     }
     try {
       const { data, error } = await supabase

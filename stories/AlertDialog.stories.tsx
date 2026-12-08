@@ -5,11 +5,13 @@ import { Button } from "../src/ui/Button";
 
 // The one dialog, as its two screens open it: the question before a
 // delete, and the question before leaving a page with changes not saved.
-// A press on the button opens it, as a press does in the product. Keep, or
-// Escape, closes it and puts focus back on the button that asked. The
-// dialog stands on its body: the title is a short question, the body names
-// the thing and says what goes with it and what follows, and the
-// confirming button says its action.
+// A press on the button opens it, as a press does in the product. The safe
+// answer, Cancel on a delete and Keep editing on a leave, or Escape, closes
+// it and puts focus back on the button that asked. The dialog stands on
+// its body: the title is a short question, the body names the thing and
+// says what goes with it and what follows, and the confirming button says
+// its action. A delete's body opens with the condition, "If you delete
+// Dinner,".
 const meta = { title: "AlertDialog" } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -62,8 +64,8 @@ export const DeleteQuestion: Story = {
         buttonName: "Delete, Dinner",
         title: "Delete menu?",
         description:
-          "This deletes Dinner and its 4 sections. You cannot get it back.",
-        keepLabel: "Keep",
+          "If you delete Dinner, you also delete its 4 sections. You cannot get it back.",
+        keepLabel: "Cancel",
         confirmLabel: "Delete menu",
       }}
     />
@@ -79,8 +81,8 @@ export const DeletePublishedQuestion: Story = {
         buttonName: "Delete, Dinner",
         title: "Delete menu?",
         description:
-          "This deletes Dinner and its 4 sections. Diners stop seeing it right away. You cannot get it back.",
-        keepLabel: "Keep",
+          "If you delete Dinner, you also delete its 4 sections. Diners stop seeing it right away. You cannot get it back.",
+        keepLabel: "Cancel",
         confirmLabel: "Delete menu",
       }}
     />

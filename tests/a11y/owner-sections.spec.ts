@@ -106,9 +106,7 @@ listRowChecks({
       const { emptySection } = ownerFixture();
       return {
         name: emptySection.name,
-        body: deleteBodyOf(
-          fill(strings.deleteBodyEmpty, { section: emptySection.name }),
-        ),
+        body: fill(strings.deleteBodyEmpty, { section: emptySection.name }),
       };
     },
   },

@@ -39,7 +39,7 @@ import { expectWrites, guardWrites } from "./write-guard";
 //
 // The delete confirmation (D-119) is one piece for every list, and its
 // clock tests run here: its first focus (D-136), the dialog itself and then
-// Keep after the wait, with every focus and blur counted; a tap on its
+// Cancel after the wait, with every focus and blur counted; a tap on its
 // Delete inside the double-tap guard is not taken, with the write guard as
 // the proof that nothing was sent; and
 // two tests press Delete for real and say they expect a write, by a tap
@@ -94,10 +94,12 @@ listRowChecks({
       const { empty } = ownerFixture();
       return {
         name: empty.name,
-        body: deleteBodyOf(
-          fill(strings.deleteBodyEmpty, { menu: empty.name }),
-          follows(empty.id),
-        ),
+        body:
+          follows(empty.id) === null
+            ? fill(strings.deleteBodyEmpty, { menu: empty.name })
+            : deleteBodyOf(
+                fill(strings.deletePublishedEmpty, { menu: empty.name }),
+              ),
       };
     },
   },
@@ -321,7 +323,10 @@ function confirmation(page: Page) {
   });
   return {
     dialog,
-    keep: dialog.getByRole("button", { name: strings.keep, exact: true }),
+    keep: dialog.getByRole("button", {
+      name: strings.deleteCancel,
+      exact: true,
+    }),
     confirm: dialog.getByRole("button", {
       name: strings.deleteConfirm,
       exact: true,
@@ -435,12 +440,12 @@ async function focusMoves(page: Page): Promise<string[]> {
 
 // The first focus (D-136). React Aria focuses the dialog itself the moment
 // it opens, so the question is read as its name, and after the wait focus
-// moves once to Keep. Keep is never blurred and never focused twice, and
-// React Aria's own refocus half a second in finds focus on Keep and leaves
+// moves once to Cancel. Cancel is never blurred and never focused twice, and
+// React Aria's own refocus half a second in finds focus on Cancel and leaves
 // it. On a stopped clock, so the wait is measured to the millisecond and
 // the second after it is watched whole.
 test(
-  "the dialog takes focus first, and after the wait focus moves once to Keep and stays",
+  "the dialog takes focus first, and after the wait focus moves once to Cancel and stays",
   { tag: "@dialog" },
   async ({ page }) => {
     await page.clock.install();
@@ -460,17 +465,17 @@ test(
     await page.clock.runFor(FIRST_FOCUS_WAIT_MS - 1);
     await expect(dialog, "until the wait is over").toBeFocused();
     await page.clock.runFor(1);
-    await expect(keep, "then Keep").toBeFocused();
+    await expect(keep, "then Cancel").toBeFocused();
     await page.clock.runFor(1000);
-    await expect(keep, "and Keep keeps it").toBeFocused();
+    await expect(keep, "and Cancel keeps it").toBeFocused();
     expect(
       await focusMoves(page),
-      "one move into the dialog and one to Keep, nothing blurred or focused again",
+      "one move into the dialog and one to Cancel, nothing blurred or focused again",
     ).toEqual([
       "blur page",
       "focus dialog",
       "blur dialog",
-      `focus ${strings.keep}`,
+      `focus ${strings.deleteCancel}`,
     ]);
 
     await page.keyboard.press("Escape");
@@ -480,7 +485,7 @@ test(
 );
 
 // An owner who moves before the wait is over keeps the place they moved to:
-// a Tab from the dialog reaches Keep, the first answer, a second Tab reaches
+// a Tab from the dialog reaches Cancel, the first answer, a second Tab reaches
 // Delete, and the end of the wait moves nothing. Escape sends nothing.
 test(
   "a Tab inside the wait moves on from the dialog, and the first focus leaves focus where the owner put it",
@@ -497,7 +502,10 @@ test(
     await page.keyboard.press("Enter");
     await expect(dialog).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(keep, "Tab from the dialog reaches Keep first").toBeFocused();
+    await expect(
+      keep,
+      "Tab from the dialog reaches Cancel first",
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(confirm).toBeFocused();
     await page.clock.runFor(1000);
@@ -514,8 +522,8 @@ test(
 // twice, and the dialog must not take the second one as its answer. That is
 // a pointer's problem, so the guard holds back a mouse, a finger, and a pen,
 // and nothing else. Both presses here are real taps on a stopped clock, the
-// second just as the first focus reaches Keep (D-136), a tenth of a second
-// in and well inside the guard. Keep and Escape are not held back: Escape is
+// second just as the first focus reaches Cancel (D-136), a tenth of a second
+// in and well inside the guard. Cancel and Escape are not held back: Escape is
 // pressed in that same instant. Nothing is sent, so the write guard is the
 // proof, and the test says it expects no write.
 test(
@@ -533,7 +541,7 @@ test(
     await page.clock.runFor(FIRST_FOCUS_WAIT_MS);
     await expect(
       keep,
-      "the dialog opens, and focus moves to Keep",
+      "the dialog opens, and focus moves to Cancel",
     ).toBeFocused();
     await confirm.tap();
     await expect(confirm, "the second tap landed on Delete").toBeFocused();
@@ -606,7 +614,7 @@ test(
 // React Aria calls virtual. It is never held back either (D-119): a screen
 // reader presses what its cursor is on, so a press on Delete was meant. Both
 // presses are made inside the page, the way element.click() makes them, on
-// a stopped clock, the second as the first focus reaches Keep (D-136), well
+// a stopped clock, the second as the first focus reaches Cancel (D-136), well
 // inside the guard. A real screen reader's press is checked by hand.
 test(
   "a press with no pointer behind it, the kind a screen reader sends, confirms the delete at once",
@@ -624,7 +632,7 @@ test(
     await page.clock.runFor(FIRST_FOCUS_WAIT_MS);
     await expect(
       keep,
-      "the dialog opens, and focus moves to Keep",
+      "the dialog opens, and focus moves to Cancel",
     ).toBeFocused();
     await confirm.evaluate((element: HTMLElement) => element.click());
     await page.clock.resume();

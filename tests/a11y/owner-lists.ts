@@ -21,15 +21,19 @@ import { expectWrites } from "./write-guard";
 
 const editing = en.owner.editing;
 
-// What a delete's confirmation says under its title (D-254), built here
-// from the copy, never through the page's own builder: the sentence that
-// names the row and what goes with it, what follows for this row when
-// something does, and that a delete cannot be taken back.
+// What a delete's confirmation says under its title (D-254, D-257), built
+// here from the copy, never through the page's own builder: the sentence
+// that opens with the condition and says the first thing there is to say
+// (what goes with the row, or what follows when it holds nothing), what
+// follows for this row when something does, and that a delete cannot be
+// taken back. A row that holds nothing, with nothing that follows, is its
+// list's one sentence, deleteBodyEmpty, whole, and never comes through
+// here.
 export function deleteBodyOf(
-  names: string,
+  opens: string,
   follows: string | null = null,
 ): string {
-  return [names, follows, editing.deleteFinal]
+  return [opens, follows, editing.deleteFinal]
     .filter((sentence) => sentence !== null)
     .join(" ");
 }
@@ -272,7 +276,7 @@ type RowWords = {
   removed: string;
   deleted: string;
   notDeleted: string;
-  keep: string;
+  deleteCancel: string;
   deleteTitle: string;
   deleteConfirm: string;
 };
@@ -728,7 +732,10 @@ export function listRowChecks(list: ListUnderTest): void {
       });
       return {
         dialog,
-        keep: dialog.getByRole("button", { name: words.keep, exact: true }),
+        keep: dialog.getByRole("button", {
+          name: words.deleteCancel,
+          exact: true,
+        }),
         confirm: dialog.getByRole("button", {
           name: words.deleteConfirm,
           exact: true,
@@ -739,7 +746,7 @@ export function listRowChecks(list: ListUnderTest): void {
     const askingRow = deletes.asking;
     if (askingRow) {
       test(
-        `Delete on a ${noun} that holds content asks first, with focus on Keep, and Keep or Escape sends nothing`,
+        `Delete on a ${noun} that holds content asks first, with focus on Cancel, and Cancel or Escape sends nothing`,
         { tag: "@dialog" },
         async ({ page }) => {
           const asking = askingRow();
@@ -762,7 +769,7 @@ export function listRowChecks(list: ListUnderTest): void {
           ).toHaveAccessibleDescription(asking.body);
           await expect(
             keep,
-            "focus moves to Keep, after the dialog itself (D-136)",
+            "focus moves to Cancel, after the dialog itself (D-136)",
           ).toBeFocused();
 
           await page.keyboard.press("Tab");
@@ -798,7 +805,10 @@ export function listRowChecks(list: ListUnderTest): void {
           await keep.focus();
           await page.keyboard.press("Enter");
           await expect(dialog).toHaveCount(0);
-          await expect(rowDelete, "Keep returns focus to Delete").toBeFocused();
+          await expect(
+            rowDelete,
+            "Cancel returns focus to Delete",
+          ).toBeFocused();
           await expect(
             page.locator("[inert]"),
             "the page is live again",
@@ -822,7 +832,7 @@ export function listRowChecks(list: ListUnderTest): void {
       // The delete itself, as far as the gate may take it: the press is real,
       // the write guard holds its answer, and then answers it as an action the
       // server does not know, so the row comes back. The press is a deliberate
-      // Tab then Enter on a stopped clock, as the first focus reaches Keep
+      // Tab then Enter on a stopped clock, as the first focus reaches Cancel
       // (D-136), well inside the double-tap guard: a key is never held back,
       // and never dropped without a word (D-119). While the answer is held the
       // screen is what a confirmed delete shows: the dialog gone, the page
@@ -890,10 +900,10 @@ export function listRowChecks(list: ListUnderTest): void {
 
     // Every row delete asks first (D-221), a row that holds nothing by its
     // name alone: "Delete Kids?". The same dialog, the same first focus
-    // (D-136), and the same focus rules after Keep and after Delete; the
+    // (D-136), and the same focus rules after Cancel and after Delete; the
     // server is told zeros, so the write is the one it always was.
     test(
-      `Delete on a ${noun} that holds nothing asks first too, by its name, Keep returns focus to Delete, and the confirmed delete comes back when the server cannot take it`,
+      `Delete on a ${noun} that holds nothing asks first too, by its name, Cancel returns focus to Delete, and the confirmed delete comes back when the server cannot take it`,
       { tag: "@dialog" },
       async ({ page }) => {
         await page.clock.install();
@@ -917,11 +927,11 @@ export function listRowChecks(list: ListUnderTest): void {
           dialog,
           "described by its body, which names the row alone (D-254)",
         ).toHaveAccessibleDescription(row.body);
-        await expect(keep, "focus moves to Keep (D-136)").toBeFocused();
+        await expect(keep, "focus moves to Cancel (D-136)").toBeFocused();
         await keep.focus();
         await page.keyboard.press("Enter");
         await expect(dialog).toHaveCount(0);
-        await expect(rowDelete, "Keep returns focus to Delete").toBeFocused();
+        await expect(rowDelete, "Cancel returns focus to Delete").toBeFocused();
         expect(writes.answered.length, "nothing was written").toBe(0);
         expect(await savedNames(page), "nothing was deleted").toEqual(names);
         await expect(log(page), "and nothing was said").toHaveText("");

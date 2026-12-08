@@ -212,6 +212,49 @@ test("a section link puts focus on its heading with JavaScript, and lands there 
   }
 });
 
+// Q-221: a section link's entry carries the state the page held, so Back
+// to it from another page shows the menu again, at that section, in the
+// same document. Before, the address came back and Feedback stayed on
+// screen. The whole proof, in three engines, is tests/local's
+// in-page-links.spec.ts; this holds its first line on the preview.
+test("after a section link and the Feedback link, Back shows the menu again at that section, in the same document (Q-221)", async ({
+  page,
+}) => {
+  await open(page, bare);
+  await page.waitForLoadState("networkidle");
+  const sections = page.getByRole("navigation", {
+    name: en.menu.sectionsLabel,
+  });
+  const link = sections.getByRole("link").first();
+  const fragment = (await link.getAttribute("href")) ?? "";
+  const heading = (await page.locator("main h1").textContent()) ?? "";
+  await link.click();
+  await expect
+    .poll(() => new URL(page.url()).hash, { message: "the browser's jump" })
+    .toBe(fragment);
+  await expect
+    .poll(() => page.evaluate(() => window.history.state !== null), {
+      message: "the entry the press made carries the page's state",
+    })
+    .toBe(true);
+  const origin = await page.evaluate(() => performance.timeOrigin);
+
+  await page
+    .locator("footer")
+    .getByRole("link", { name: en.menu.footer.feedback, exact: true })
+    .click();
+  await expect(page.locator("main h1")).toHaveText(en.feedback.heading);
+  await page.evaluate(() => window.history.back());
+  await expect(sections, "the menu's section list is on screen").toBeVisible();
+  await expect(page.locator("main h1")).toHaveText(heading);
+  const address = new URL(page.url());
+  expect(`${address.pathname}${address.hash}`).toBe(`${bare}${fragment}`);
+  expect(
+    await page.evaluate(() => performance.timeOrigin),
+    "no document was loaded",
+  ).toBe(origin);
+});
+
 // Q-100: a section link pressed from the keyboard lands on its heading with
 // the ring every Tab stop shows, the ring's top on the screen (the heading's
 // scroll margin). In forced colors, in both palettes, the ring is in a system

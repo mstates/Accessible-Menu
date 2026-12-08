@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { Form as AriaForm, type FormProps } from "react-aria-components";
-import { SUMMARY_FROM, SUMMARY_JUMP_WAIT_MS } from "./form-focus";
+import { SUMMARY_FROM } from "./form-focus";
+import { summaryJump } from "./summary-jump";
 
 // A form that saves by one press (D-229, Primer's explicit saving): the
 // fields, then one Save at the foot, never disabled. Validation is the
@@ -58,15 +59,13 @@ type ErrorsProps = {
 // whole, and on the iPhone only a move made after the wait was heard
 // (Q-183, VoiceOver, by ear on December 2 and 5, 2026).
 //
-// Three things keep it safe. The jump is made only if the field is still
-// on the page and focus is where the press left it, on what held it at the
-// press, on the link, on the body, or on nothing, so it never follows an
-// owner who moved on. One jump waits at a time: a second press drops the
-// first, and so does the summary leaving the page. And Chromium and
-// Firefox drop history's state when an address is replaced with a
-// fragment, which would leave Next unable to come Back or Forward to this
-// entry, so the state is read first and put back on the same address when
-// it was dropped.
+// The press, the wait, and what keeps the jump safe are summary-jump.ts,
+// one per summary: the jump is made only if the pressed link and the field
+// are still on the page and focus is where the press left it; one jump
+// waits at a time; and history's state is carried across the jump (Q-221).
+// A summary that unmounts drops its waiting jump. One that hides by
+// drawing nothing stays mounted, on a dish's pages and on Publishing, and
+// there the pressed link leaving the page is what stops the jump (Q-223).
 export function FormErrors({
   id,
   heading,
@@ -74,40 +73,9 @@ export function FormErrors({
   failure,
   from = SUMMARY_FROM,
 }: ErrorsProps) {
-  const waiting = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (waiting.current !== null) window.clearTimeout(waiting.current);
-    },
-    [],
-  );
+  const [jump] = useState(summaryJump);
+  useEffect(() => jump.drop, [jump]);
   if (failure === null && errors.length < from) return null;
-
-  function jumpAfterTheWait(
-    event: MouseEvent<HTMLAnchorElement>,
-    fieldId: string,
-  ) {
-    if (!document.getElementById(fieldId)) return;
-    event.preventDefault();
-    if (waiting.current !== null) window.clearTimeout(waiting.current);
-    const link = event.currentTarget;
-    const held = document.activeElement;
-    waiting.current = window.setTimeout(() => {
-      waiting.current = null;
-      if (!document.getElementById(fieldId)) return;
-      const now = document.activeElement;
-      const stayed =
-        now === null || now === document.body || now === held || now === link;
-      if (!stayed) return;
-      const address = new URL(window.location.href);
-      address.hash = fieldId;
-      const state: unknown = window.history.state;
-      window.location.replace(address.href);
-      if (state !== null && window.history.state === null) {
-        window.history.replaceState(state, "", address.href);
-      }
-    }, SUMMARY_JUMP_WAIT_MS);
-  }
 
   return (
     <div className="rounded border-2 border-foreground p-4">
@@ -122,7 +90,7 @@ export function FormErrors({
               <a
                 href={`#${error.id}`}
                 className="text-link underline"
-                onClick={(event) => jumpAfterTheWait(event, error.id)}
+                onClick={(event) => jump.press(event, error.id)}
               >
                 {error.message}
               </a>

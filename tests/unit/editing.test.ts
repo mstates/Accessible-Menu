@@ -570,14 +570,23 @@ describe("what the menus list says", () => {
 });
 
 // The confirmation stands on its body (D-254, Michael, December 7, 2026):
-// with focus on Keep, a screen reader on a phone says the body and may not
-// say the title, so the body names the row, what goes with it, and what
-// follows, and the title is a short question that names no row.
-describe("what a delete's confirmation says and when a delete is refused (D-119, D-221, D-254)", () => {
+// with focus on the safe answer, a screen reader on a phone says the button
+// and then the body and may not say the title, so the body names the row,
+// what goes with it, and what follows, and the title is a short question
+// that names no row. The words (D-257, Michael, December 7, 2026): the
+// safe answer says Cancel, and the body opens with the condition in the
+// active voice, so "Keep, This deletes" can no longer be heard as keep
+// deleting.
+describe("what a delete's confirmation says and when a delete is refused (D-119, D-221, D-254, D-257)", () => {
   const FINAL = "You cannot get it back.";
   const listWords = choiceListWords(choices, editing, "dish");
+  // What follows a delete of a published menu, in its two forms.
+  const published = {
+    sentence: strings.deletePublished,
+    opening: strings.deletePublishedEmpty,
+  };
 
-  it("ends every body with the sentence that a delete cannot be taken back", () => {
+  it("ends every body with the words that a delete cannot be taken back", () => {
     expect(editing.deleteFinal).toBe(FINAL);
   });
 
@@ -589,7 +598,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 4, dishes: 0, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Lunch and its 4 sections. ${FINAL}`);
+    ).toBe(`If you delete Lunch, you also delete its 4 sections. ${FINAL}`);
     expect(
       deleteBody(
         menuWords,
@@ -597,7 +606,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 1, dishes: 0, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Kids and its 1 section. ${FINAL}`);
+    ).toBe(`If you delete Kids, you also delete its 1 section. ${FINAL}`);
   });
 
   it("names the menu's dishes too, once its sections hold any", () => {
@@ -608,7 +617,9 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 4, dishes: 12, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Dinner and its 4 sections and 12 dishes. ${FINAL}`);
+    ).toBe(
+      `If you delete Dinner, you also delete its 4 sections and 12 dishes. ${FINAL}`,
+    );
     expect(
       deleteBody(
         menuWords,
@@ -616,24 +627,39 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 1, dishes: 1, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Kids and its 1 section and 1 dish. ${FINAL}`);
+    ).toBe(
+      `If you delete Kids, you also delete its 1 section and 1 dish. ${FINAL}`,
+    );
   });
 
-  it("says what follows for a published menu, before the last sentence", () => {
+  it("says what follows for a published menu: a sentence of its own after what the menu holds, and the opening clause's own end when it holds nothing", () => {
     expect(strings.deletePublished).toBe("Diners stop seeing it right away.");
+    expect(strings.deletePublishedEmpty).toBe(
+      "If you delete {menu}, diners stop seeing it right away.",
+    );
     expect(
       deleteBody(
         menuWords,
         "Dinner",
         { sections: 4, dishes: 0, options: 0 },
-        strings.deletePublished,
+        published,
       ),
     ).toBe(
-      `This deletes Dinner and its 4 sections. Diners stop seeing it right away. ${FINAL}`,
+      `If you delete Dinner, you also delete its 4 sections. Diners stop seeing it right away. ${FINAL}`,
     );
     expect(
-      deleteBody(menuWords, "Kids", HOLDS_NOTHING, strings.deletePublished),
-    ).toBe(`This deletes Kids. Diners stop seeing it right away. ${FINAL}`);
+      deleteBody(
+        menuWords,
+        "Dinner",
+        { sections: 4, dishes: 12, options: 0 },
+        published,
+      ),
+    ).toBe(
+      `If you delete Dinner, you also delete its 4 sections and 12 dishes. Diners stop seeing it right away. ${FINAL}`,
+    );
+    expect(deleteBody(menuWords, "Kids", HOLDS_NOTHING, published)).toBe(
+      `If you delete Kids, diners stop seeing it right away. ${FINAL}`,
+    );
   });
 
   it("names the section and its dishes", () => {
@@ -644,7 +670,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 0, dishes: 3, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Starters and its 3 dishes. ${FINAL}`);
+    ).toBe(`If you delete Starters, you also delete its 3 dishes. ${FINAL}`);
     expect(
       deleteBody(
         sectionWords,
@@ -652,7 +678,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 0, dishes: 1, options: 0 },
         null,
       ),
-    ).toBe(`This deletes Sides and its 1 dish. ${FINAL}`);
+    ).toBe(`If you delete Sides, you also delete its 1 dish. ${FINAL}`);
   });
 
   // D-166: a choice list with options is named the same way.
@@ -664,7 +690,9 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 0, dishes: 0, options: 3 },
         null,
       ),
-    ).toBe(`This deletes Choose one side and its 3 options. ${FINAL}`);
+    ).toBe(
+      `If you delete Choose one side, you also delete its 3 options. ${FINAL}`,
+    );
     expect(
       deleteBody(
         listWords,
@@ -672,7 +700,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         { sections: 0, dishes: 0, options: 1 },
         null,
       ),
-    ).toBe(`This deletes Add on and its 1 option. ${FINAL}`);
+    ).toBe(`If you delete Add on, you also delete its 1 option. ${FINAL}`);
   });
 
   it("says why a delete from a page that is out of date did not happen", () => {
@@ -695,19 +723,20 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
   });
 
   // D-221: every delete asks first, a row that holds nothing by its name
-  // alone, whatever the list.
-  it("names the row alone when it holds nothing (D-221)", () => {
+  // alone, whatever the list. The one sentence ends with the last
+  // sentence's own words (D-257).
+  it("names the row alone when it holds nothing, in one sentence (D-221, D-257)", () => {
     expect(deleteBody(menuWords, "Kids", HOLDS_NOTHING, null)).toBe(
-      `This deletes Kids. ${FINAL}`,
+      "If you delete Kids, you cannot get it back.",
     );
     expect(deleteBody(sectionWords, "Starters", HOLDS_NOTHING, null)).toBe(
-      `This deletes Starters. ${FINAL}`,
+      "If you delete Starters, you cannot get it back.",
     );
     expect(deleteBody(dishWords, "Soup of the Day", HOLDS_NOTHING, null)).toBe(
-      `This deletes Soup of the Day. ${FINAL}`,
+      "If you delete Soup of the Day, you cannot get it back.",
     );
     expect(deleteBody(listWords, "Choose one side", HOLDS_NOTHING, null)).toBe(
-      `This deletes Choose one side. ${FINAL}`,
+      "If you delete Choose one side, you cannot get it back.",
     );
   });
 
@@ -726,6 +755,7 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         HOLDS_NOTHING,
         { sections: 2, dishes: 0, options: 0 },
         { sections: 2, dishes: 5, options: 0 },
+        { sections: 1, dishes: 1, options: 0 },
       ],
     ],
     [
@@ -733,7 +763,11 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
       sectionWords,
       "Delete section?",
       "Delete section",
-      [HOLDS_NOTHING, { sections: 0, dishes: 5, options: 0 }],
+      [
+        HOLDS_NOTHING,
+        { sections: 0, dishes: 5, options: 0 },
+        { sections: 0, dishes: 1, options: 0 },
+      ],
     ],
     ["dishes", dishWords, "Delete dish?", "Delete dish", [HOLDS_NOTHING]],
     [
@@ -741,10 +775,30 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
       listWords,
       "Delete choice list?",
       "Delete choice list",
-      [HOLDS_NOTHING, { sections: 0, dishes: 0, options: 3 }],
+      [
+        HOLDS_NOTHING,
+        { sections: 0, dishes: 0, options: 3 },
+        { sections: 0, dishes: 0, options: 1 },
+      ],
     ],
   ] as const;
   const wordCount = (text: string) => text.trim().split(/\s+/).length;
+  // The last sentence's words, as a clause ends with them: "you cannot get
+  // it back."
+  const finalWords = FINAL.toLowerCase();
+  // Every body a list can make for a name: each thing its rows can hold,
+  // with nothing following and, for the menus, which alone have something
+  // that follows, with the published forms.
+  const bodies = (
+    words: (typeof asking)[number][1],
+    cases: (typeof asking)[number][4],
+    name: string,
+  ) =>
+    cases.flatMap((held) =>
+      (words === menuWords ? [null, published] : [null]).map((follows) =>
+        deleteBody(words, name, held, follows),
+      ),
+    );
 
   describe.each(asking)(
     "the confirmation for %s",
@@ -756,31 +810,75 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
         expect(title).not.toMatch(/\{/);
       });
 
-      it("has a confirming button that says its action in one to three words", () => {
+      it("has a confirming button that says its action in one to three words, and a safe answer that says Cancel", () => {
         expect(words.strings.deleteConfirm).toBe(confirm);
         expect(wordCount(confirm)).toBeGreaterThanOrEqual(1);
         expect(wordCount(confirm)).toBeLessThanOrEqual(3);
-        expect(words.strings.keep).toBe("Keep");
+        expect(words.strings.deleteCancel).toBe("Cancel");
       });
 
       it("has a body that is never empty, ends with a period, holds the row's name, and never repeats the title", () => {
+        for (const body of bodies(words, cases, NAME)) {
+          expect(body).not.toBe("");
+          expect(body.endsWith(".")).toBe(true);
+          expect(body).toContain(NAME);
+          expect(body).not.toContain(title);
+          expect(body).not.toMatch(/[{}]|\s{2}|\.\./);
+        }
+      });
+
+      it("has a body that opens with the condition and the name before a comma, and ends with the words that a delete cannot be taken back", () => {
+        for (const body of bodies(words, cases, NAME)) {
+          expect(body.startsWith(`If you delete ${NAME}, `)).toBe(true);
+          expect(body.toLowerCase().endsWith(finalWords)).toBe(true);
+          // Said once: as the clause's own end, or as the last sentence.
+          expect(body.toLowerCase().split(finalWords)).toHaveLength(2);
+          expect(body).not.toMatch(/This deletes/);
+        }
+        // A row that holds nothing, with nothing following, is the one
+        // sentence.
+        expect(deleteBody(words, NAME, HOLDS_NOTHING, null)).toBe(
+          `If you delete ${NAME}, ${finalWords}`,
+        );
+      });
+
+      it("names one thing in the singular and several in the plural", () => {
         for (const held of cases) {
-          for (const follows of [null, strings.deletePublished]) {
-            const body = deleteBody(words, NAME, held, follows);
-            expect(body).not.toBe("");
-            expect(body.endsWith(".")).toBe(true);
-            expect(body).toContain(NAME);
-            expect(body).not.toContain(title);
-            expect(body).not.toMatch(/[{}]|\s{2}|\.\./);
-            expect(body.startsWith(`This deletes ${NAME}`)).toBe(true);
-            expect(body.endsWith(FINAL)).toBe(true);
+          const body = deleteBody(words, NAME, held, null);
+          for (const [count, one, many] of [
+            [held.sections, "section", "sections"],
+            [held.dishes, "dish", "dishes"],
+            [held.options, "option", "options"],
+          ] as const) {
+            if (count === 0) {
+              expect(body).not.toMatch(new RegExp(`\\d ${one}`));
+            } else {
+              expect(body).toMatch(
+                new RegExp(`\\b${count} ${count === 1 ? one : many}\\b`),
+              );
+              expect(body).toContain("you also delete its ");
+            }
           }
         }
       });
+
+      // A name that ends in its own mark (Michael, December 7, 2026): the
+      // name sits before the clause's comma and never at a sentence's end,
+      // so no period follows its mark.
+      it.each(["Sizzlin' Skillets are Back!", "Who's Hungry?", "Sides etc."])(
+        "never doubles the mark of a name that ends in one: %s",
+        (name) => {
+          for (const body of bodies(words, cases, name)) {
+            expect(body.startsWith(`If you delete ${name}, `)).toBe(true);
+            expect(body).not.toMatch(/!\.|\?\.|\.\./);
+            expect(body.split(name)).toHaveLength(2);
+          }
+        },
+      );
     },
   );
 
-  it("keeps the leave question's words: a short question, a body that stands alone, and answers of one to three words", () => {
+  it("keeps the leave question's words: a short question, a body that stands alone, answers of one to three words, and Keep editing as its safe answer", () => {
     const leave = en.owner.dish.form.leave;
     expect(leave.question.endsWith("?")).toBe(true);
     expect(wordCount(leave.question)).toBeLessThan(5);
@@ -790,6 +888,10 @@ describe("what a delete's confirmation says and when a delete is refused (D-119,
     expect(leave.note).not.toContain(leave.question);
     expect(wordCount(leave.keep)).toBeLessThanOrEqual(3);
     expect(wordCount(leave.leave)).toBeLessThanOrEqual(3);
+    expect(leave.question).toBe("Leave without saving?");
+    expect(leave.note).toBe("Your changes on this page are not saved.");
+    expect(leave.keep).toBe("Keep editing");
+    expect(leave.leave).toBe("Leave");
   });
 });
 

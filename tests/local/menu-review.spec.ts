@@ -11,7 +11,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoAxeViolations, expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture } from "../a11y/owner-env";
-import { deleteBodyOf, hearLog, heard, listRows } from "../a11y/owner-lists";
+import { hearLog, heard, listRows } from "../a11y/owner-lists";
 import { flashBanner } from "../a11y/saved-banner";
 import { saveAndFail, saveAndLand } from "./save";
 
@@ -293,10 +293,10 @@ test("a dish added is counted and listed as not confirmed with a link that lands
       exact: true,
     });
     await expect(dialog).toHaveAccessibleDescription(
-      deleteBodyOf(fill(dishes.deleteBodyEmpty, { dish: name })),
+      fill(dishes.deleteBodyEmpty, { dish: name }),
     );
     await expect(
-      dialog.getByRole("button", { name: dishes.keep, exact: true }),
+      dialog.getByRole("button", { name: dishes.deleteCancel, exact: true }),
     ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(

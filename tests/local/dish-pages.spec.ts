@@ -8,7 +8,7 @@ import {
 } from "../../src/features/owner/paths";
 import { expectNoMissingIds } from "../a11y/checks";
 import { ownerEnv, ownerFixture } from "../a11y/owner-env";
-import { deleteBodyOf, hearLog, heard } from "../a11y/owner-lists";
+import { hearLog, heard } from "../a11y/owner-lists";
 import { restaurantName } from "../a11y/pages";
 import { saveAndLand } from "./save";
 
@@ -75,10 +75,13 @@ async function expectArrival(
 
 // The dialog's confirming button takes no pointer press for half a second
 // after it opens (D-119), so the confirmation is pressed by key: Tab from
-// Keep, once focus has reached it (D-136), then Enter.
+// Cancel, once focus has reached it (D-136), then Enter.
 async function confirmByKey(page: Page, dialog: ReturnType<Page["locator"]>) {
   await expect(
-    dialog.getByRole("button", { name: choices.lists.keep, exact: true }),
+    dialog.getByRole("button", {
+      name: choices.lists.deleteCancel,
+      exact: true,
+    }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
@@ -217,7 +220,7 @@ test("the Choice lists line counts a list once it is added and reads None once i
   });
   await expect(dialog).toHaveCount(1);
   await expect(dialog).toHaveAccessibleDescription(
-    deleteBodyOf(fill(choices.lists.deleteBodyEmpty, { list: lead })),
+    fill(choices.lists.deleteBodyEmpty, { list: lead }),
   );
   await confirmByKey(page, dialog);
   await expect
