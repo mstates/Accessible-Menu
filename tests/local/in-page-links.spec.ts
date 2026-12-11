@@ -83,9 +83,12 @@ async function listen(page: Page): Promise<void> {
       (event) => {
         const target = event.target;
         if (!(target instanceof HTMLElement)) return;
+        // Either stop of the focus reset: the empty one, or the one a path
+        // change names with the page's title (D-259).
         note(
           "focus",
-          target.hasAttribute("data-focus-reset")
+          target.hasAttribute("data-focus-reset") ||
+            target.hasAttribute("data-focus-title")
             ? "the focus reset"
             : target.id || target.localName,
         );
@@ -126,7 +129,8 @@ function read(page: Page) {
       formMark: form?.__mark ?? null,
       focus:
         active instanceof HTMLElement
-          ? active.hasAttribute("data-focus-reset")
+          ? active.hasAttribute("data-focus-reset") ||
+            active.hasAttribute("data-focus-title")
             ? "the focus reset"
             : active.id || active.localName
           : null,

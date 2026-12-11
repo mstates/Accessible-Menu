@@ -21,7 +21,10 @@ export const CONFIRM_GUARD_MS = 500;
 // placed in that same instant; a tenth of a second later it does, in every
 // browser, and the question is not cut off. A timer chosen by ear on Michael's
 // VoiceOver pass of October 5, 2026: change it only after listening again.
-export const FIRST_FOCUS_WAIT_MS = 100;
+// The number has one home, in core, since the stop a link press names with
+// the page's title waits the same tenth of a second (D-259); it is passed
+// on here, so the dialog, the summary, and every test read it as before.
+export { FIRST_FOCUS_WAIT_MS } from "@/core/a11y/first-focus-wait";
 
 // What made a press, as React Aria reports it: a pointer (a mouse, a finger,
 // or a pen), a key, or a press with no pointer behind it, which it calls

@@ -90,9 +90,12 @@ async function listen(page: Page): Promise<void> {
       (event) => {
         const target = event.target;
         if (!(target instanceof HTMLElement)) return;
+        // Either stop of the focus reset: the empty one, or the one a path
+        // change names with the page's title (D-259).
         note(
           "focus",
-          target.hasAttribute("data-focus-reset")
+          target.hasAttribute("data-focus-reset") ||
+            target.hasAttribute("data-focus-title")
             ? "the focus reset"
             : target.id || target.localName,
         );

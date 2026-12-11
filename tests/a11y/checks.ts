@@ -1100,17 +1100,44 @@ export function pageChecks(
   );
 }
 
-// D-97: after a client-side path change, the empty element at the start of
-// the body holds focus and the next Tab reaches the skip link, as after a
-// full page load.
+// D-97 and D-259: after a client-side path change the empty element at the
+// start of the body takes focus at once, and a stop right after it, named
+// with the new page's title, takes focus a tenth of a second later. So
+// focus comes to rest on that titled stop, whose words are the title; the
+// one element marked data-focus-reset is still the empty one, before it;
+// the next Tab reaches the skip link, as after a full page load; and the
+// titled stop has then left the page.
 export async function expectFocusResetThenSkipLink(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.activeElement?.hasAttribute("data-focus-reset") ?? false,
-      ),
-    )
-    .toBe(true);
+  const titled = page.locator("[data-focus-title]");
+  await expect(
+    titled,
+    "focus comes to rest on the stop named with the page's title",
+  ).toBeFocused();
+  const read = await page.evaluate(() => {
+    const empty = [...document.querySelectorAll("[data-focus-reset]")];
+    const stop = document.activeElement;
+    const first = empty[0];
+    return {
+      title: document.title,
+      words: stop?.textContent ?? "",
+      empty: empty.map((each) => each.textContent ?? ""),
+      emptyFirst:
+        first !== undefined &&
+        stop !== null &&
+        (first.compareDocumentPosition(stop) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0,
+    };
+  });
+  expect(read.title, "the page has a title").not.toBe("");
+  expect(read.words, "the stop's words are the page's title").toBe(read.title);
+  expect(
+    read.empty,
+    "one element is marked data-focus-reset, and it is empty",
+  ).toEqual([""]);
+  expect(read.emptyFirst, "the empty stop comes before the titled stop").toBe(
+    true,
+  );
 
   await page.keyboard.press(tabKey(page));
   const href = await page.evaluate(() =>
@@ -1119,4 +1146,8 @@ export async function expectFocusResetThenSkipLink(page: Page) {
   expect(href, "the first Tab after a page change is the skip link").toBe(
     "#main",
   );
+  await expect(
+    titled,
+    "the titled stop leaves the page once focus has left it",
+  ).toHaveCount(0);
 }
