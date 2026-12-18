@@ -11,7 +11,13 @@ Menu only. No ordering, no payments, no POS writes.
 
 ## Status
 
-In development, before launch. The current phase and the next step are in Notion, on the Build plan page. See [Where the truth lives](#where-the-truth-lives).
+In active development, before launch. The current phase and the next step are in Notion, on the Build plan page. See [Where the truth lives](#where-the-truth-lives).
+
+## Who builds this
+
+I'm [Michael States](https://www.linkedin.com/in/mstates/), a senior accessibility engineer (IAAP CPWA) with more than fifteen years of full-stack and design engineering behind me. I built the enterprise accessibility program at Walmart Global Tech from scratch, and before that audited web, iOS, and Android for Fortune 500 teams at Level Access. I work with users with disabilities every day. I am also a person with a disability.
+
+That is the reason this exists. A menu can pass an automated scan and still fail a real diner, and the distance between passing and being usable is where this product lives. Every design choice starts from how disabled diners actually read a menu, and every release is walked by ear on a real phone before it ships.
 
 ## Who it is for
 
@@ -118,5 +124,5 @@ A menu lives at `/m/` plus the restaurant's eight-digit code. That address is pe
 
 Product knowledge lives in Notion, under the page "Accessible Menu": Spec, Build plan, Architecture, Decisions, Questions, and Research. There is no docs folder here on purpose.
 
-- `CLAUDE.md` holds the rules that never bend and the link to each Notion page. This repo is built with Claude Code, which reads that file on every turn. The rules apply to people too.
+- `CLAUDE.md` holds the rules that never bend and the link to each Notion page. They apply to anyone working in this repo, human or machine. I set the rules and the gates, I review every change, and I run the screen reader passes by hand. Coding assistants work inside those limits. An automated check catches some of what a manual pass finds, never all of it, which is why the by-ear passes here are not optional.
 - This README is the front door. It says what the project is and how to run it. If it disagrees with Notion, Notion wins.
