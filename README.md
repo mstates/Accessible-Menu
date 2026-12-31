@@ -15,7 +15,7 @@ In active development, before launch. The current phase and the next step are in
 
 ## Who builds this
 
-I'm [Michael States](https://www.linkedin.com/in/mstates/), a senior accessibility engineer (IAAP CPWA) with more than fifteen years of full-stack and design engineering behind me. I built the enterprise accessibility program at Walmart Global Tech from scratch, and before that audited web, iOS, and Android for Fortune 500 teams at Level Access. I work with users with disabilities every day. I am also a person with a disability.
+I'm [Michael States](https://www.linkedin.com/in/mstates/), a senior accessibility engineer (IAAP CPWA, earned 2022) with more than fifteen years of full-stack and design engineering behind me. I built the enterprise accessibility program at Walmart Global Tech from scratch, and before that audited web, iOS, and Android for Fortune 500 teams at Level Access. I work with users with disabilities every day. I am also a person with a disability.
 
 That is the reason this exists. A menu can pass an automated scan and still fail a real diner, and the distance between passing and being usable is where this product lives. Every design choice starts from how disabled diners actually read a menu, and every release is walked by ear on a real phone before it ships.
 

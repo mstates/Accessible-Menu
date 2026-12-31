@@ -2,7 +2,7 @@
 
 Accessible Menu (working title). A hosted, accessible restaurant menu. An owner imports a menu once and gets a permanent link, a QR code, and, after MVP, a braille-and-NFC sign. Diners scan or tap and get a static HTML page anyone can read. Menu only. No ordering, no payments, no POS writes.
 
-You are working with Michael, a senior accessibility engineer (IAAP CPWA) with fifteen-plus years of full-stack and design experience. Apply WCAG; do not explain it to him. Keep answers concise and specific. When he asks for a decision, give one recommendation with the tradeoff, not a menu of options, unless he asks for options. End substantive replies with a status block (see "Session shape").
+You are working with Michael, a senior accessibility engineer (IAAP CPWA, earned 2022) with fifteen-plus years of full-stack and design experience. Apply WCAG; do not explain it to him. Keep answers concise and specific. When he asks for a decision, give one recommendation with the tradeoff, not a menu of options, unless he asks for options. End substantive replies with a status block (see "Session shape").
 
 ## Where the truth lives
 
